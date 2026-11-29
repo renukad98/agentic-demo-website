@@ -284,6 +284,52 @@ async function verifyCloseoutReceipt(
   });
 }
 
+export async function verifyStoryCloseout(
+  root: string,
+  record: unknown,
+  input: unknown,
+) {
+  const state = feature.parse(record);
+  const { story, transitions, delivery } = context.parse(input);
+  assertActive(state.storyKey, state.stage, state.paused);
+  if (!state.completedStages.includes("executed"))
+    throw new Error("Verified QA execution is required before closeout");
+  if (!delivery)
+    throw new Error(
+      "Verified manual merge and successful CI on the merge commit are required before closeout",
+    );
+  if (delivery.mergeCommit !== delivery.ciHead)
+    throw new Error("Verified CI must run on the merge commit");
+  if (
+    !story ||
+    story.key !== state.storyKey ||
+    !story.key.startsWith(story.projectKey + "-")
+  )
+    throw new Error("Verified Jira Story required");
+  if (
+    story.status !== "Done" &&
+    transitions?.filter((transition) => transition.to === "Done").length !== 1
+  )
+    throw new Error("Expected one available Jira transition to Done");
+
+  const imported = delivery.postMergeImport;
+  if (imported.state === "verified") {
+    if (!imported.receipt)
+      throw new Error("Verified post-merge import receipt is required");
+    return verifyCloseoutReceipt(
+      root,
+      state,
+      story,
+      delivery,
+      imported.receipt,
+    );
+  }
+  if (state.testPlanKey || state.completedStages.includes("published"))
+    throw new Error(
+      "Post-merge import cannot be marked not applicable for published Story closeout",
+    );
+}
+
 export async function prepareJira(
   root: string,
   command: string,
@@ -354,40 +400,16 @@ export async function prepareJira(
     throw new Error(
       "Accepted requirements, design review and branch handoff are required",
     );
-  if (target === "Done" && !state.completedStages.includes("executed"))
-    throw new Error("Verified QA execution is required before closeout");
   if (
     !story ||
     story.key !== selected.storyKey ||
     !story.key.startsWith(story.projectKey + "-")
   )
     throw new Error("Verified active Jira Story required");
-  let receiptRevision: string | undefined;
-  if (target === "Done" && delivery) {
-    const imported = delivery.postMergeImport;
-    if (delivery.mergeCommit !== delivery.ciHead)
-      throw new Error("Verified CI must run on the merge commit");
-    if (imported.state === "verified") {
-      if (!imported.receipt)
-        throw new Error(
-          "Verified import receipt is required when supplied as closeout evidence",
-        );
-      receiptRevision = await verifyCloseoutReceipt(
-        root,
-        state,
-        story,
-        delivery,
-        imported.receipt,
-      );
-    } else if (
-      state.testPlanKey ||
-      state.completedStages.includes("published")
-    ) {
-      throw new Error(
-        "Post-merge import cannot be marked not applicable for published Story closeout",
-      );
-    }
-  }
+  const receiptRevision =
+    target === "Done"
+      ? await verifyStoryCloseout(root, state, input)
+      : undefined;
   const matches =
     transitions?.filter((transition) => transition.to === target) ?? [];
   if (story.status !== target && matches.length !== 1)
@@ -406,7 +428,9 @@ export async function prepareJira(
     },
     currentRevision: digest(current.source),
     featureRevision: digest(record.source),
-    ...(receiptRevision ? { receiptRevision, delivery } : {}),
+    ...(target === "Done"
+      ? { delivery, ...(receiptRevision ? { receiptRevision } : {}) }
+      : {}),
   };
 }
 
