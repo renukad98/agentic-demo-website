@@ -149,7 +149,7 @@ async function verifyImplementation(root: string, feature: FeatureProgress) {
   }
 }
 
-export async function resolveQaNext(root: string, record: unknown) {
+async function resolveQaCandidate(root: string, record: unknown) {
   const feature = featureProgress.parse(record);
   if (
     isStoryPaused(feature) ||
@@ -179,6 +179,48 @@ export async function resolveQaNext(root: string, record: unknown) {
     pendingStages,
     nextCommand: commands[pendingStages[0] ?? ""] ?? null,
   };
+}
+
+async function closeoutBlocker(root: string, record: unknown, input: unknown) {
+  const feature = featureProgress.parse(record);
+  if (!feature.completedStages.includes("executed"))
+    return {
+      command: "qa run",
+      reason: "Verified QA execution is required before closeout.",
+    };
+  if (!input)
+    return {
+      command: "qa pr",
+      reason:
+        "Verify the manual merge, successful CI, and post-merge import when applicable. Agent 01 must also verify the Jira Story and available Done transition.",
+    };
+  try {
+    const { verifyStoryCloseout } = await import("./chat-jira.js");
+    await verifyStoryCloseout(root, record, input);
+    return null;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return {
+      command: /Verified Jira Story|available Jira transition/.test(reason)
+        ? "qa story"
+        : "qa pr",
+      reason,
+    };
+  }
+}
+
+export async function resolveQaNext(
+  root: string,
+  record: unknown,
+  closeout?: unknown,
+) {
+  const route = await resolveQaCandidate(root, record);
+  if (
+    route.nextCommand === "qa close" &&
+    (await closeoutBlocker(root, record, closeout))
+  )
+    return { ...route, nextCommand: null };
+  return route;
 }
 
 const acceptedAutomation = /^- Decision: accepted for automation\.\r?$/m;
@@ -263,19 +305,26 @@ async function verifyLegacyAutomationReview(
 
 const handoffContext = z.object({
   mode: z.enum(["one-step", "end-to-end", "read-only"]).default("one-step"),
-  runScope: z.object({
-    storyKey,
-    runId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
-  }).optional(),
+  runScope: z
+    .object({
+      storyKey,
+      runId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
+    })
+    .optional(),
   status: z
     .enum(["ready", "blocked", "failed", "declined", "uncertain"])
     .default("ready"),
   reason: z.string().trim().min(1).optional(),
-  blocker: z.object({
-    dependency: z.string().trim().min(1),
-    review: z.object({ agent: z.string(), purpose: z.string().trim().min(1) }).optional(),
-    remaining: z.array(z.string().trim().min(1)).default([]),
-  }).optional(),
+  blocker: z
+    .object({
+      dependency: z.string().trim().min(1),
+      review: z
+        .object({ agent: z.string(), purpose: z.string().trim().min(1) })
+        .optional(),
+      remaining: z.array(z.string().trim().min(1)).default([]),
+    })
+    .optional(),
+  closeout: z.unknown().optional(),
   completed: z
     .object({
       command: z.string(),
@@ -286,14 +335,13 @@ const handoffContext = z.object({
 
 const pipelineSchema = z.object({
   skills: z.record(z.string(), z.string()),
-  commands: z.record(z.string(), z.object({ skill: z.string(), purpose: z.string().min(1) })),
+  commands: z.record(
+    z.string(),
+    z.object({ skill: z.string(), purpose: z.string().min(1) }),
+  ),
   handoffs: z.object({
     safeAnalysis: z.array(
-      z.enum([
-        "qa requirements",
-        "qa test-design",
-        "qa test-review",
-      ]),
+      z.enum(["qa requirements", "qa test-design", "qa test-review"]),
     ),
     approvalGates: z.record(z.string(), z.string()),
   }),
@@ -313,7 +361,12 @@ export async function recommendQaHandoff(
     const entry = pipeline.commands[command];
     if (!entry || !pipeline.skills[entry.skill])
       throw new Error(`No mapped skill for ${command}`);
-    return { command, agent: entry.skill, skillPath: pipeline.skills[entry.skill], purpose: entry.purpose };
+    return {
+      command,
+      agent: entry.skill,
+      skillPath: pipeline.skills[entry.skill],
+      purpose: entry.purpose,
+    };
   };
   const confirmationFor = (command: string) =>
     command.endsWith(" " + feature.storyKey)
@@ -340,8 +393,12 @@ export async function recommendQaHandoff(
   };
   const stop = (
     reason: string,
-    next: (Omit<ReturnType<typeof role>, "command"> & { command: string | null }) | null = null,
-    confirmation: string | null = next?.command ? confirmationFor(next.command) : null,
+    next:
+      | (Omit<ReturnType<typeof role>, "command"> & { command: string | null })
+      | null = null,
+    confirmation: string | null = next?.command
+      ? confirmationFor(next.command)
+      : null,
     blockers: string[] = [reason],
   ) => ({
     completed,
@@ -349,7 +406,9 @@ export async function recommendQaHandoff(
     reason,
     confirmation,
     blockers,
-    approvalRequirement: confirmation ? "Confirm this recovery stage separately. Any protected operation requires its own exact preview and approval." : null,
+    approvalRequirement: confirmation
+      ? "Confirm this recovery stage separately. Any protected operation requires its own exact preview and approval."
+      : null,
     approvalStatus: "not-applicable",
     continuationStatus: "blocked",
     disposition: "stop",
@@ -367,28 +426,52 @@ export async function recommendQaHandoff(
       completed: undefined,
     };
   if (isStoryPaused(feature)) return stop("Story is paused.");
-  if (feature.stage === "done" || feature.completedStages.includes("done"))
-    return stop("Story is Done.", null, null, []);
+
   if (context.status !== "ready") {
     const reason = context.reason ?? `The previous stage is ${context.status}.`;
-    const dependency = context.blocker?.dependency ??
+    const dependency =
+      context.blocker?.dependency ??
       "The previous stage needs a verified resolution before dependent work can resume.";
     const blockers = [dependency, ...(context.blocker?.remaining ?? [])];
-    const review = context.status === "blocked" ? context.blocker?.review : undefined;
+    const review =
+      context.status === "blocked" ? context.blocker?.review : undefined;
     if (review && Object.hasOwn(pipeline.skills, review.agent))
-      return stop(reason, { ...review, command: null, skillPath: pipeline.skills[review.agent]! },
-        "Confirm " + review.agent + " read-only blocker review for " + feature.storyKey + ".", blockers);
+      return stop(
+        reason,
+        { ...review, command: null, skillPath: pipeline.skills[review.agent]! },
+        "Confirm " +
+          review.agent +
+          " read-only blocker review for " +
+          feature.storyKey +
+          ".",
+        blockers,
+      );
     return stop(reason, null, null, blockers);
   }
 
-  const route = await resolveQaNext(root, feature);
+  const complete = (reason: string) => ({
+    ...stop(reason, null, null, []),
+    continuationStatus: "complete",
+  });
+  if (feature.stage === "done" || feature.completedStages.includes("done"))
+    return complete("No further Story action required.");
+
+  const route = await resolveQaCandidate(root, feature);
   let command = route.nextCommand;
+  if (!command && !route.pendingStages.length)
+    return stop(
+      "The Story workflow is incomplete, but no pending stages are recorded.",
+    );
   if (!command)
     return stop(
       route.pendingStages.length
         ? "The pending stage has no command mapping."
         : "No stages are pending.",
-      null, null, route.pendingStages.length ? ["A registered command for the pending stage is missing."] : [],
+      null,
+      null,
+      route.pendingStages.length
+        ? ["A registered command for the pending stage is missing."]
+        : [],
     );
   let reviewAutomation = false;
   let reason = `The next pending stage is ${route.pendingStages[0]}.`;
@@ -407,9 +490,10 @@ export async function recommendQaHandoff(
     const content = review.success
       ? await verifiedArtifact(review.data).catch(() => null)
       : null;
-    const accepted = current === undefined
-      ? await verifyLegacyAutomationReview(root, feature).catch(() => false)
-      : Boolean(content && acceptedAutomation.test(content.toString()));
+    const accepted =
+      current === undefined
+        ? await verifyLegacyAutomationReview(root, feature).catch(() => false)
+        : Boolean(content && acceptedAutomation.test(content.toString()));
     if (!accepted) {
       command = "qa test-review";
       reviewAutomation = true;
@@ -417,10 +501,32 @@ export async function recommendQaHandoff(
         "Execution and delivery require a current post-implementation automation review.";
     }
   }
+  if (command === "qa close") {
+    const missing = await closeoutBlocker(root, record, context.closeout);
+    if (missing) {
+      const owner = role(missing.command);
+      if (missing.command === "qa story") {
+        const intake = "qa story " + feature.storyKey;
+        return stop(missing.reason, { ...owner, command: intake });
+      }
+      if (missing.command === "qa run") return stop(missing.reason, owner);
+      return stop(
+        missing.reason,
+        { ...owner, command: null },
+        "Confirm github-integration-agent read-only closeout evidence review for " +
+          feature.storyKey +
+          ".",
+      );
+    }
+  }
   const next = role(command);
-  if (reviewAutomation) next.purpose = "Review implemented browser cases and confirm current automation evidence.";
+  if (reviewAutomation)
+    next.purpose =
+      "Review implemented browser cases and confirm current automation evidence.";
   const confirmation = reviewAutomation
-    ? "Confirm post-implementation test review for " + feature.storyKey + " via qa test-review."
+    ? "Confirm post-implementation test review for " +
+      feature.storyKey +
+      " via qa test-review."
     : confirmationFor(next.command);
   const gate = pipeline.handoffs.approvalGates[command];
   if (gate)
@@ -444,24 +550,35 @@ export async function recommendQaHandoff(
     "qa test-design": "requirements",
     "qa test-review": "designed",
   };
-  const prerequisite = reviewAutomation ? "automated" : analysisPrerequisites[command];
+  const prerequisite = reviewAutomation
+    ? "automated"
+    : analysisPrerequisites[command];
   if (safe && prerequisite && !feature.completedStages.includes(prerequisite))
     return stop(`The ${prerequisite} stage must be verified first.`, next);
   const scope = context.runScope;
-  const scopedRun = scope?.storyKey === feature.storyKey &&
-    (!completed || completed.artifacts.every(({ path }) => path.startsWith(`${prefix}${scope.runId}/`)));
+  const scopedRun =
+    scope?.storyKey === feature.storyKey &&
+    (!completed ||
+      completed.artifacts.every(({ path }) =>
+        path.startsWith(`${prefix}${scope.runId}/`),
+      ));
   const autoContinue = safe && context.mode === "end-to-end" && scopedRun;
   if (safe && context.mode === "end-to-end" && !scopedRun)
-    reason += " Automatic analysis requires explicit scope for this Story and run.";
+    reason +=
+      " Automatic analysis requires explicit scope for this Story and run.";
   return {
     completed,
     next,
     reason,
     confirmation: autoContinue ? null : confirmation,
     blockers: [],
-    approvalRequirement: safe ? null : "Confirm the named stage and check its scope before any protected operation.",
+    approvalRequirement: safe
+      ? null
+      : "Confirm the named stage and check its scope before any protected operation.",
     approvalStatus: safe ? "not-required-for-analysis" : "requires-scope-check",
-    continuationStatus: autoContinue ? "authorized-for-run" : "confirmation-required",
+    continuationStatus: autoContinue
+      ? "authorized-for-run"
+      : "confirmation-required",
     disposition: autoContinue ? "continue-analysis" : "stop",
   };
 }
@@ -472,10 +589,17 @@ async function main() {
   if ((mode && mode !== "--handoff") || extra.length)
     throw new Error("Use qa-next.ts [--handoff [STORY-KEY]]");
   const selected = target
-    ? { storyKey: storyKey.parse(target), featureFile: "qa/" + target + "/feature.json" }
-    : z.object({ storyKey, featureFile: z.string() }).parse(
-        JSON.parse((await readLocal(root, "qa/current.json")).toString("utf8")),
-      );
+    ? {
+        storyKey: storyKey.parse(target),
+        featureFile: "qa/" + target + "/feature.json",
+      }
+    : z
+        .object({ storyKey, featureFile: z.string() })
+        .parse(
+          JSON.parse(
+            (await readLocal(root, "qa/current.json")).toString("utf8"),
+          ),
+        );
   if (selected.featureFile !== "qa/" + selected.storyKey + "/feature.json")
     throw new Error("Invalid Story feature record path");
   const record: unknown = JSON.parse(

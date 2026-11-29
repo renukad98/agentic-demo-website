@@ -824,7 +824,6 @@ test("QA handoff recommends safe sequential work and stops at protected gates", 
     "executed",
     "published",
     "in-review",
-    "done",
   ]) {
     const next = await recommendQaHandoff(
       root,

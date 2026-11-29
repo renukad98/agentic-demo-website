@@ -1,3 +1,7 @@
+import {
+  recommendQaHandoff,
+  resolveQaNext,
+} from "../../tools/agentic/qa-next.js";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -40,7 +44,13 @@ async function fixture(t: TestContext, active = story.key) {
   const featureFile = `qa/${active}/feature.json`;
   const current = { storyKey: active, featureFile };
   await put("qa/current.json", current);
-  await put("qa/pipeline.json", { stages: ["story", "requirements", "done"] });
+  const pipeline = JSON.parse(
+    await readFile(new URL("../../qa/pipeline.json", import.meta.url), "utf8"),
+  );
+  await put("qa/pipeline.json", {
+    ...pipeline,
+    stages: ["story", "requirements", "done"],
+  });
   await put(featureFile, {
     storyKey: active,
     stage: "executed",
@@ -170,23 +180,41 @@ test("transition preview uses the available ID and Done requires matching readba
     status: "In Progress",
   });
   assert.equal((await f.get(f.featureFile)).stage, "executed");
-  const close = await prepareJira(f.root, "qa close", input);
+  await assert.rejects(prepareJira(f.root, "qa close", input), /manual merge/);
+  const mergeCommit = "a".repeat(40);
+  const closeInput = {
+    ...input,
+    delivery: {
+      mergeCommit,
+      ciHead: mergeCommit,
+      ciRunId: "123",
+      conclusion: "success",
+      postMergeImport: {
+        state: "not-applicable",
+        reason: "No published Tests",
+      },
+    },
+  };
+  const close = await prepareJira(f.root, "qa close", closeInput);
   await assert.rejects(
     approvedJira(
       f.root,
       "qa close",
-      { ...input, transitions: [{ id: "99", name: "Finish", to: "Done" }] },
+      {
+        ...closeInput,
+        transitions: [{ id: "99", name: "Finish", to: "Done" }],
+      },
       close,
       "OK",
     ),
     /requires OK/,
   );
   await assert.rejects(
-    recordJira(f.root, "qa close", input, close, "OK", story),
+    recordJira(f.root, "qa close", closeInput, close, "OK", story),
     /readback/,
   );
   assert.equal((await f.get(f.featureFile)).stage, "executed");
-  await recordJira(f.root, "qa close", input, close, "OK", {
+  await recordJira(f.root, "qa close", closeInput, close, "OK", {
     ...story,
     status: "Done",
   });
@@ -367,4 +395,141 @@ test("qa close refuses unsuccessful, mismatched, or incomplete post-merge receip
     prepareJira(f.root, "qa close", input),
     /complete reviewed case-to-Test scope/,
   );
+});
+
+test("handoff suggests close only with verified execution, delivery and Jira context", async (t) => {
+  const { f, input } = await receiptFixture(t);
+  const record = await f.get(f.featureFile);
+  const ready = await recommendQaHandoff(f.root, record, { closeout: input });
+  assert.equal(ready.next?.command, "qa close");
+  assert.equal(ready.approvalStatus, "required");
+  assert.equal(ready.disposition, "stop");
+  assert.equal(
+    (await resolveQaNext(f.root, record, input)).nextCommand,
+    "qa close",
+  );
+
+  const missing = await recommendQaHandoff(f.root, record);
+  assert.equal(missing.next?.agent, "github-integration-agent");
+  assert.match(missing.reason, /manual merge/);
+  assert.equal((await resolveQaNext(f.root, record)).nextCommand, null);
+
+  const noRun = await recommendQaHandoff(
+    f.root,
+    {
+      ...record,
+      completedStages: ["reviewed", "published"],
+    },
+    { closeout: input },
+  );
+  assert.equal(noRun.next?.agent, "test-execution-reporting-agent");
+  assert.match(noRun.reason, /QA execution/);
+
+  const noTransition = await recommendQaHandoff(f.root, record, {
+    closeout: { ...input, transitions: [] },
+  });
+  assert.equal(noTransition.next?.agent, "jira-story-agent");
+  assert.match(noTransition.reason, /available Jira transition/);
+
+  const stale = await recommendQaHandoff(f.root, record, {
+    closeout: {
+      ...input,
+      delivery: { ...input.delivery, ciHead: "b".repeat(40) },
+    },
+  });
+  assert.equal(stale.next?.agent, "github-integration-agent");
+  assert.match(stale.reason, /merge commit/);
+
+  const incomplete = await recommendQaHandoff(f.root, record, {
+    closeout: {
+      ...input,
+      delivery: {
+        ...input.delivery,
+        postMergeImport: {
+          state: "verified",
+          executionKey: input.delivery.postMergeImport.executionKey,
+        },
+      },
+    },
+  });
+  assert.equal(incomplete.next?.agent, "github-integration-agent");
+  assert.match(incomplete.reason, /import receipt/);
+});
+
+test("completed Story reports completion and surfaces failed maintenance", async (t) => {
+  const f = await fixture(t);
+  const record = {
+    ...(await f.get(f.featureFile)),
+    stage: "done",
+    pendingStages: [],
+  };
+  const complete = await recommendQaHandoff(f.root, record);
+  assert.equal(complete.continuationStatus, "complete");
+  assert.equal(complete.reason, "No further Story action required.");
+  assert.equal(complete.next, null);
+  assert.deepEqual(complete.blockers, []);
+
+  const failure = await recommendQaHandoff(f.root, record, {
+    status: "failed",
+    reason: "Contact maintenance validation failed",
+    blocker: { dependency: "Inspect the failing Contact assertion" },
+  });
+  assert.equal(failure.continuationStatus, "blocked");
+  assert.equal(failure.reason, "Contact maintenance validation failed");
+  assert.deepEqual(failure.blockers, ["Inspect the failing Contact assertion"]);
+  assert.equal(failure.next, null);
+  assert.equal(record.stage, "done");
+});
+
+test("unfinished Story with no pending stages reports an incomplete workflow", async (t) => {
+  const f = await fixture(t);
+  const record = {
+    ...(await f.get(f.featureFile)),
+    stage: "executed",
+    completedStages: ["executed"],
+    pendingStages: [],
+  };
+  const handoff = await recommendQaHandoff(f.root, record);
+  assert.equal(handoff.continuationStatus, "blocked");
+  assert.match(handoff.reason, /workflow is incomplete/);
+  assert.deepEqual(handoff.blockers, [handoff.reason]);
+  assert.equal(handoff.next, null);
+  assert.equal(handoff.confirmation, null);
+});
+
+test("registered stages suggest the corresponding agent and stop for confirmation", async (t) => {
+  const { f, input } = await receiptFixture(t);
+  const record = await f.get(f.featureFile);
+  const routes = [
+    ["story", "qa story", "jira-story-agent"],
+    ["requirements", "qa requirements", "requirements-analysis-agent"],
+    ["designed", "qa test-design", "test-design-agent"],
+    ["reviewed", "qa test-review", "test-review-agent"],
+    ["branch-ready", "qa branch", "github-integration-agent"],
+    ["implemented", "qa implement", "feature-development-agent"],
+    ["automated", "qa e2e", "playwright-automation-agent"],
+    ["executed", "qa run", "test-execution-reporting-agent"],
+    ["published", "qa xray", "xray-test-publisher-agent"],
+    ["done", "qa close", "qa-orchestrator"],
+  ];
+  for (const [stage, command, agent] of routes) {
+    const handoff = await recommendQaHandoff(
+      f.root,
+      {
+        ...record,
+        completedStages: [
+          "story",
+          "requirements",
+          "designed",
+          ...record.completedStages,
+        ],
+        pendingStages: [stage],
+      },
+      { closeout: input },
+    );
+    assert.equal(handoff.next?.command, command, stage);
+    assert.equal(handoff.next?.agent, agent, stage);
+    assert.ok(handoff.confirmation?.includes(record.storyKey), stage);
+    assert.equal(handoff.disposition, "stop", stage);
+  }
 });
