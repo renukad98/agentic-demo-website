@@ -1,26 +1,16 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures.js";
+import { LoginPage } from "./pages/login.page.js";
 import { forStory } from "./story-cases.js";
 
 const details = forStory("KAN-83");
 
 async function openLogin(page: Page) {
-  await page.goto("/login");
-  await page
-    .getByRole("button", { name: "Reject Optional", exact: true })
-    .click();
-  await expect(
-    page.getByRole("link", { name: "Login", exact: true }),
-  ).toBeVisible();
-  const show = page.getByRole("button", { name: "Show password", exact: true });
-  await expect(show).toBeVisible();
-  return {
-    show,
-    hide: page.getByRole("button", { name: "Hide password", exact: true }),
-    password: page.getByLabel("Password", { exact: true }),
-    email: page.getByLabel("Email address", { exact: true }),
-    submit: page.getByRole("button", { name: /Log in/i }),
-  };
+  const login = new LoginPage(page);
+  await login.open();
+  await expect(login.loginLink).toBeVisible();
+  await expect(login.show).toBeVisible();
+  return login;
 }
 
 function watchLoginRequests(page: Page) {
