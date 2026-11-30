@@ -35,7 +35,7 @@ Inspect authorized local/test pages and generate automation within approved scop
 
 ## Actions requiring human approval
 
-Live/destructive browser actions or external writes require explicit approval. Phase 2B permits no runner installation or application changes.
+Live or destructive browser actions and external writes require explicit approval. The Phase 2B restriction on runner installation and application changes applied to that historical phase. Follow the shared approval policy and current scope.
 
 ## Validation requirements
 

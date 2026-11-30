@@ -41,7 +41,7 @@ Publishing results, changing external environments or destructive cleanup requir
 
 ## Validation requirements
 
-No skipped/unrun/blocked check counts as passed. Passing evidence must match current source/tests. Note that current typecheck covers src only and JSDOM does not verify browser layout.
+No skipped/unrun/blocked check counts as passed. Passing evidence must match current source/tests. `npm run typecheck` checks application source. The repository also has `npm run typecheck:tests` and `npm run typecheck:tools`. JSDOM does not verify browser layout.
 
 ## Error handling
 

@@ -1,121 +1,75 @@
 # Agentic Demo Website
 
-Agentic Demo Website is a standalone web application for demonstrating account management, personal tasks, and a Story-driven development and QA workflow. Ten reusable Codex skills show how requirements are traced through implementation, automated tests, review, and approved delivery.
+A local demo of account management, personal tasks, and Story-driven QA. The website uses Express and TypeScript on the server, with HTML, CSS, and vanilla JavaScript in the browser. It runs with local JSON storage and in-memory sessions, without a database or external service account. The ten Codex roles demonstrate how requirements, tests, review evidence, and approved delivery fit together.
 
 ## Website features
 
-| Feature                     | What to demonstrate                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Home and Welcome Page       | Open the standalone welcome page and select **Go to Home** to return to the landing page.                                      |
-| Registration and login      | Register with separate terms acceptance and privacy acknowledgment. Show or hide the password on the login page.               |
-| Profile                     | Sign in, open the protected profile, and edit your name, phone number, and address.                                            |
-| Task management             | Create and edit personal tasks, search by title, complete or reopen tasks, delete individual tasks, and clear completed tasks. |
-| Contact Us                  | Submit a validated message that is stored locally outside the public directory.                                                |
-| Privacy and cookie settings | Review the legal pages and accept, reject, customize, or withdraw optional consent from the shared footer.                     |
-
-## Stack and architecture
-
-The server uses Node.js, Express, and strict TypeScript. The browser uses HTML5, CSS3, and vanilla JavaScript. Express serves static assets and authenticated pages and exposes a JSON API. Zod validates requests, Helmet applies browser security headers, and bcrypt hashes passwords. Local JSON files store application data. Express MemoryStore holds demo sessions.
-
-```text
-Browser
-  └─ Public pages, authenticated views, and JSON API
-       └─ Express + TypeScript
-            ├─ Request validation, security middleware, and sessions
-            └─ Private local account, task, and contact data
-
-Repository QA workflow
-  └─ Ten Codex skills, local evidence, and automated checks
-       ├─ Jira and Xray through supported MCP and local routes
-       ├─ Playwright Chromium
-       └─ GitHub pull requests and GitHub Actions
-```
-
-The website runs locally without a frontend framework, template engine, database, email service, external trackers, or GitHub activity. Jira, Xray, and GitHub integrations serve the development and QA workflow outside the website request path.
+- **Accounts and profile** — register, sign in, toggle password visibility, and update your profile.
+- **Personal tasks** — create, edit, search, complete, reopen, and delete tasks, including clearing completed tasks.
+- **Public pages** — visit the standalone Welcome page, submit a Contact Us message, or manage cookie preferences from the shared footer.
 
 ## Local setup
 
-Use Node.js 22 or newer and npm. Run from the repository root. Copy the environment template only when setting up a new `.env`.
+Use Node.js 22 or newer and npm. [GitHub Actions](.github/workflows/ci.yml) tests with Node.js 24, the recommended version for reproducing CI locally. Run commands from the repository root.
 
 ```powershell
 npm ci
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Set `SESSION_SECRET` in `.env` to a cryptographically random value of at least 32 characters. Keep `.env` private.
+Set `SESSION_SECRET` in your private `.env` to the generated value. The server requires at least 32 characters.
 
 ```powershell
 npm run dev
 ```
 
-Open `http://localhost:3000`. For compiled execution, run `npm run build` and then `npm start` from the repository root so public assets and data paths resolve correctly.
+Open `http://localhost:3000`. For compiled execution, run `npm run build` and then `npm start` from the repository root.
 
-The public demo account is `demo@example.com` / `DemoAccount!2026`. Use it only for demonstrations. `npm run seed` creates it if absent and preserves existing users. Newly registered accounts are immediately active and receive no verification email.
+For an optional demo sign-in, `npm run seed` creates the **public** account `demo@example.com` / `DemoAccount!2026` if absent from the default `data/users.json`, and preserves existing users. Use those credentials only with disposable demo data. You can also register a fresh account in the app. Registration activates the account immediately and sends no verification email.
 
 ## Repository layout
 
-```text
-.agents/skills/          Ten reusable Codex role skills
-.github/workflows/      GitHub Actions CI
-docs/agent-framework/  Workflow guide, approval policy, templates, and phase references
-qa/                    Pipeline mapping, active Story pointer, and per-Story records
-tools/agentic/         QA coordinator and command helpers
-tools/xray/            Xray helpers and adapters
-artifacts/qa/          Local QA runs and registered evidence, when present
-src/
-  app.ts               Express middleware, validation, authentication, and routes
-  index.ts             Configuration and server bootstrap
-  seed.ts              Idempotent demo seed
-  data/                Account, task, and contact persistence
-  types/user.ts        User model and safe public projection
-public/                Public HTML pages, shared CSS, and browser JavaScript
-views/                 Authenticated profile and task HTML
-data/                  Local data, including users.json
-tests/                 Application, DOM, Playwright, and framework tests
-.env.example           Local environment template
-eslint.config.js       Lint configuration
-tsconfig.json          Application TypeScript configuration
-package.json           Commands and dependencies
-package-lock.json      Locked dependencies
-```
+| Path                                                                                                     | Purpose                                                                           |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`src/`](src/)                                                                                           | Server startup, routes, validation, and local storage.                            |
+| [`public/`](public/) and [`views/`](views/)                                                              | Public pages and assets, plus authenticated profile and task views.               |
+| [`tests/`](tests/)                                                                                       | Application, browser, and QA framework tests.                                     |
+| [`.agents/skills/`](.agents/skills/), [`qa/`](qa/), and [`docs/agent-framework/`](docs/agent-framework/) | Role instructions, Story routing and records, and workflow documentation.         |
+| [`tools/`](tools/)                                                                                       | QA orchestration, Xray helpers, and the repository-local Xray MCP server.         |
+| [`artifacts/qa/`](artifacts/qa/)                                                                         | Selected tracked QA fixtures and mappings, alongside local evidence when present. |
 
 ## Testing and quality
 
-| Command                   | Purpose                                            |
-| ------------------------- | -------------------------------------------------- |
-| `npm run lint`            | Run ESLint.                                        |
-| `npm run format:check`    | Check formatting. `npm run format` rewrites files. |
-| `npm run typecheck`       | Check application TypeScript.                      |
-| `npm run typecheck:tests` | Check test TypeScript.                             |
-| `npm run typecheck:tools` | Check framework and tool TypeScript.               |
-| `npm test`                | Run application tests.                             |
-| `npm run test:framework`  | Run the offline framework suite.                   |
-| `npm run build`           | Compile the application.                           |
-| `npm run test:e2e`        | Run the Playwright browser suite.                  |
+| Layer      | Location                                                                                                                                                                                                    | Coverage                                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Unit       | [`tests/tasks.validation.test.ts`](tests/tasks.validation.test.ts), [`tests/tasks.time.test.ts`](tests/tasks.time.test.ts), [`tests/tasks.store.test.ts`](tests/tasks.store.test.ts)                        | Validation, timestamps, and storage behavior.                                                          |
+| API        | Root-level tests in [`tests/`](tests/), including [`app.test.ts`](tests/app.test.ts) and [`tasks.api.test.ts`](tests/tasks.api.test.ts)                                                                     | HTTP contracts, authentication, data isolation, and persistence through the app.                       |
+| JSDOM      | Root-level tests such as [`tests/tasks.dom.test.ts`](tests/tasks.dom.test.ts), [`tests/login-password.dom.test.ts`](tests/login-password.dom.test.ts), and [`tests/consent.test.ts`](tests/consent.test.ts) | Browser-script behavior in an emulated DOM.                                                            |
+| Playwright | [`tests/e2e/`](tests/e2e/)                                                                                                                                                                                  | Chromium user flows, including native keyboard, focus, and layout behavior.                            |
+| Framework  | [`tests/agentic/`](tests/agentic/) and [`tests/xray/`](tests/xray/)                                                                                                                                         | Offline routing, approval, traceability, and integration contracts using synthetic evidence and mocks. |
 
-Playwright uses repository-local Chromium, isolated temporary users and tasks, and test-scoped loopback servers. If Chromium provisioning is needed, set `PLAYWRIGHT_BROWSERS_PATH` to the repository's `.playwright-browsers` directory and install the matching Chromium runtime before running the suite. Tests use isolated data and do not load `.env`, seed, or modify real demo data.
+`npm test` runs the root-level application tests, including unit, API, and JSDOM coverage. `npm run test:framework` runs the offline framework suite. The existing quality commands are `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run typecheck:tests`, `npm run typecheck:tools`, and `npm run build`.
 
-Application tests cover authentication, legal acceptance, validation, password hashing, CSRF, session rotation, logout, protected routes, profile edits, concurrent duplicate prevention, persistence across app instances, public pages, and consent-record validation. DOM tests cover accepting, rejecting, customizing, persisting, and withdrawing consent. JSDOM emulates native dialog open and close methods and does not render layouts. Check responsive layouts, native focus behavior, and assistive technology manually in target browsers as well as running the Chromium suite.
+Provision the matching Chromium binary before the first local browser run. In PowerShell:
 
-The development-only lint dependency tree overrides `minimatch` to a patched 11.x release for its glob-processing denial-of-service advisory. Lint checks the override's compatibility.
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path (Get-Location) '.playwright-browsers'
+npm exec -- playwright install chromium
+npm run test:e2e -- --project=chromium
+```
+
+On Linux, CI provisions the system dependencies too using `npm exec -- playwright install --with-deps chromium`. The browser suite uses an isolated loopback app and temporary fixture data. Run it within the applicable execution approval.
+
+The [Playwright page objects](tests/e2e/pages/) hold Contact, Login, and Tasks locators and reusable actions. The [shared components](tests/e2e/components/) include the cookie consent locator. [Fixtures](tests/e2e/fixtures.ts) own the test app and data. Specs retain assertions and scenario-specific interactions, and [`story-cases.ts`](tests/e2e/story-cases.ts) binds Story and case IDs to existing Xray mappings.
 
 ## Ten-agent QA demonstration
 
-The roles are Jira Story, Requirements Analysis, Test Design, Test Review, Implementation, Playwright Automation, Test Execution and Reporting, Xray Test Publisher, GitHub Integration, and QA Orchestrator.
+Open the repository in Codex and ask `$qa-orchestrator` for a read-only readiness assessment of an existing unpaused Story. The usual sequence is Story intake, requirements, test design and review, approved implementation, browser automation and review, execution, eligible publication and delivery, then applicable Story closeout. The [framework guide](docs/agent-framework/README.md) lists all ten roles, supported commands, and the handoff sequence.
 
-1. Open the repository in Codex. Ask `$qa-orchestrator` to inspect an existing unpaused Story. Use `qa status <STORY-KEY>` to see its state and `qa next <STORY-KEY>` to resolve one step.
-2. Show how acceptance criteria become requirements, stable test cases, and a reviewed coverage plan.
-3. After applicable approvals, show the implementation and developer tests, then the reviewed browser cases and their Playwright specs.
-4. Review traceability, run approved checks, and inspect reports and coverage gaps.
-5. Preview eligible Xray Test definitions, a Test Plan, or a mapped Playwright results import. Each route has its own prerequisites and approvals.
-6. Preview scoped GitHub delivery. Review PR checks, the manual merge, and post-merge evidence before proposing Jira closeout.
+Jira supplies Story evidence, Xray manages test definitions and results, and MCP exposes the tools available to the authorized session. GitHub hosts reviewed changes and CI. Eligible pushes to `main` can import mapped Playwright results under the existing [approval policy](docs/agent-framework/approval-policy.md).
 
-The default is one agent or stage per request. The orchestrator provides the exact next command or confirmation and waits. An explicit end-to-end request can continue authorized safe stages for one Story and run. Protected operations retain separate approvals.
-
-Jira supplies Story and issue evidence. Xray handles eligible Test definitions, links, plans, and result imports. MCP exposes the operations available in the authorized session. GitHub Actions validates the application and framework and runs Chromium. Its eligible push-to-`main` path can import mapped results into Xray under the repository policy.
-
-Offline framework tests use synthetic reports and identity bindings in temporary directories. Keep registered live evidence and operation journals on the original machine. A fresh checkout can run offline tests. Live operations that require missing registered evidence stop at that dependency.
+Keep `.env`, real demo data, credentials, full run logs, and operation journals local. The public repository tracks selected QA design or review artifacts and case-to-Test mappings. Preserve those files and existing local evidence. A clean checkout can run the offline suite with synthetic data.
 
 ## API reference
 
