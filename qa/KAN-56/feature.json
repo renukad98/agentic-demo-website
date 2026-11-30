@@ -13,10 +13,7 @@
     "executed",
     "published"
   ],
-  "pendingStages": [
-    "in-review",
-    "done"
-  ],
+  "pendingStages": ["in-review", "done"],
   "testPlanKey": "KAN-57",
   "evidence": {
     "testDesign": "artifacts/qa/KAN-56/design-01/test-cases.md",

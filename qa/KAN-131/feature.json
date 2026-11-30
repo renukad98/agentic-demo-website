@@ -1,0 +1,20 @@
+{
+  "storyKey": "KAN-131",
+  "title": "Add a Privacy Policy modal to the website footer",
+  "stage": "automated",
+  "paused": false,
+  "completedStages": [
+    "story",
+    "requirements",
+    "designed",
+    "reviewed",
+    "published",
+    "branch-ready",
+    "implemented",
+    "automated",
+    "executed"
+  ],
+  "pendingStages": ["in-review", "done"],
+  "testPlanKey": "KAN-139",
+  "testExecutionKey": "KAN-140"
+}

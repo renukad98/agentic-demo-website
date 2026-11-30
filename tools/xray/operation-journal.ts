@@ -507,13 +507,19 @@ export class OperationJournal {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
       throw error;
     }
-    if (!before.isFile() || before.ino === 0n) throw new Error("JOURNAL_FILE_ID_UNAVAILABLE");
+    if (!before.isFile() || before.ino === 0n)
+      throw new Error("JOURNAL_FILE_ID_UNAVAILABLE");
     const fingerprint = (stat: typeof before) =>
       [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(":");
     const bytes = await fs.readFile(path);
     const after = await fs.lstat(path, { bigint: true });
-    if (fingerprint(before) !== fingerprint(after)) throw new Error("JOURNAL_FILE_CHANGED");
-    return fingerprint(after) + ":" + createHash("sha256").update(bytes).digest("hex");
+    if (fingerprint(before) !== fingerprint(after))
+      throw new Error("JOURNAL_FILE_CHANGED");
+    return (
+      fingerprint(after) +
+      ":" +
+      createHash("sha256").update(bytes).digest("hex")
+    );
   }
   private async replace(owner: Owner, document: Document) {
     validateDocument(document);
@@ -538,17 +544,23 @@ export class OperationJournal {
       }
       await this.acquire(owner);
       const windows = process.platform === "win32";
-      const destinationBefore = windows ? await this.replacementSnapshot(path) : null;
-      const temporaryBefore = windows ? await this.replacementSnapshot(temporary) : null;
+      const destinationBefore = windows
+        ? await this.replacementSnapshot(path)
+        : null;
+      const temporaryBefore = windows
+        ? await this.replacementSnapshot(temporary)
+        : null;
       renameStarted = true;
       phase = "rename";
       for (const wait of [0, 20, 60, 140]) {
         if (wait) {
           await delay(wait);
           await this.acquire(owner);
-          if (!temporaryBefore ||
-              await this.replacementSnapshot(temporary) !== temporaryBefore ||
-              await this.replacementSnapshot(path) !== destinationBefore) {
+          if (
+            !temporaryBefore ||
+            (await this.replacementSnapshot(temporary)) !== temporaryBefore ||
+            (await this.replacementSnapshot(path)) !== destinationBefore
+          ) {
             throw new Error("JOURNAL_REPLACEMENT_STATE_CHANGED");
           }
         }
@@ -556,7 +568,12 @@ export class OperationJournal {
           await fs.rename(temporary, path);
           break;
         } catch (error) {
-          if (!windows || wait === 140 || (error as NodeJS.ErrnoException).code !== "EPERM") throw error;
+          if (
+            !windows ||
+            wait === 140 ||
+            (error as NodeJS.ErrnoException).code !== "EPERM"
+          )
+            throw error;
         }
       }
       renamed = true;
@@ -589,12 +606,19 @@ export class OperationJournal {
     } catch (error) {
       if (renameStarted) owner.blocked = true;
       const rawCode = (error as NodeJS.ErrnoException).code;
-      const code = typeof rawCode === "string" && /^[A-Z][A-Z0-9_]{0,31}$/.test(rawCode)
-        ? rawCode : "UNKNOWN";
+      const code =
+        typeof rawCode === "string" && /^[A-Z][A-Z0-9_]{0,31}$/.test(rawCode)
+          ? rawCode
+          : "UNKNOWN";
       throw new Error(
         (renameStarted
           ? "JOURNAL_REPLACEMENT_UNCERTAIN_RECONCILE"
-          : "JOURNAL_WRITE_FAILED") + " [" + phase + ":" + code + "]",
+          : "JOURNAL_WRITE_FAILED") +
+          " [" +
+          phase +
+          ":" +
+          code +
+          "]",
       );
     } finally {
       if (created && !renamed)

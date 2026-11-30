@@ -14,7 +14,7 @@
 | Requirements Analysis           | Requirements Analysis Agent        |                |                        | pending           |                      |
 | Test Design                     | Test Design Agent                  |                |                        | pending           |                      |
 | Pre-development Test Review     | Test Review Agent                  |                |                        | pending           |                      |
-| Implementation Agent + tests     | Implementation Agent          |                |                        | pending           |                      |
+| Implementation Agent + tests    | Implementation Agent               |                |                        | pending           |                      |
 | Playwright Automation           | Playwright Automation Agent        |                |                        | pending           |                      |
 | Post-implementation Test Review | Test Review Agent                  |                |                        | pending           |                      |
 | Test Execution                  | Test Execution and Reporting Agent |                |                        | pending           |                      |

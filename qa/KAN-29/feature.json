@@ -13,11 +13,7 @@
     "automated",
     "executed"
   ],
-  "pendingStages": [
-    "published",
-    "in-review",
-    "done"
-  ],
+  "pendingStages": ["published", "in-review", "done"],
   "proposedBranch": "feature/KAN-29-search-tasks",
   "nextCommand": "qa xray",
   "evidence": {

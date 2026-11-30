@@ -32,10 +32,18 @@
       "overallExpectedResult": "Search field is visible",
       "sourceReferences": ["Synthetic AC1"],
       "steps": [
-        { "action": "Open Tasks", "data": "Synthetic user", "result": "Search field is visible" }
+        {
+          "action": "Open Tasks",
+          "data": "Synthetic user",
+          "result": "Search field is visible"
+        }
       ],
       "requirementCoverage": [
-        { "requirementId": "AC1", "stepNumbers": [1], "rationale": "Checks search field visibility" }
+        {
+          "requirementId": "AC1",
+          "stepNumbers": [1],
+          "rationale": "Checks search field visibility"
+        }
       ]
     }
   ]
