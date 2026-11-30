@@ -5,7 +5,8 @@ const server = new McpServer({ name: "form-probe", version: "1.0.0" });
 server.registerTool(
   "probe_form",
   {
-    description: "Display a synthetic confirmation form and return only its decision. No external access.",
+    description:
+      "Display a synthetic confirmation form and return only its decision. No external access.",
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   async () => {
@@ -15,7 +16,8 @@ server.registerTool(
     }
     const { action } = await server.server.elicitInput({
       mode: "form",
-      message: "No-write probe. Confirm this synthetic two-case Manual Test batch?",
+      message:
+        "No-write probe. Confirm this synthetic two-case Manual Test batch?",
       requestedSchema: { type: "object", properties: {} },
     });
     return { content: [{ type: "text", text: action }] };

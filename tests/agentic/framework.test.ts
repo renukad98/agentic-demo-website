@@ -757,7 +757,10 @@ test("qa next reconciles active legacy records even after publication and respec
   assert.equal(pipeline.stages.includes("tests-implemented"), false);
   assert.equal(pipeline.commands["qa test-implement"], undefined);
   assert.equal(Object.keys(pipeline.skills).length, 10);
-  assert.equal(pipeline.commands["qa implement"].skill, "feature-development-agent");
+  assert.equal(
+    pipeline.commands["qa implement"].skill,
+    "feature-development-agent",
+  );
   assert.equal(pipeline.commands["qa implement"].stage, "implemented");
   for (const path of Object.values(pipeline.skills)) {
     await readFile(new URL("../../" + path, import.meta.url), "utf8");
@@ -773,7 +776,9 @@ test("QA handoff recommends safe sequential work and stops at protected gates", 
   );
   const runScope = { storyKey: "SYN-101", runId: "design-01" };
   const path = "artifacts/qa/SYN-101/design-01/requirements.md";
-  await mkdir(join(root, "artifacts/qa/SYN-101/design-01"), { recursive: true });
+  await mkdir(join(root, "artifacts/qa/SYN-101/design-01"), {
+    recursive: true,
+  });
   await writeFile(join(root, path), "reviewed requirements");
   const feature = {
     storyKey: "SYN-101",
@@ -791,7 +796,10 @@ test("QA handoff recommends safe sequential work and stops at protected gates", 
   assert.deepEqual(oneStep.completed?.artifacts, completed.artifacts);
   assert.equal(oneStep.next?.agent, "test-design-agent");
   assert.equal(oneStep.next?.command, "qa test-design");
-  assert.equal(oneStep.confirmation, "Confirm `qa test-design` for SYN-101 only.");
+  assert.equal(
+    oneStep.confirmation,
+    "Confirm `qa test-design` for SYN-101 only.",
+  );
   assert.deepEqual(oneStep.blockers, []);
   assert.match(oneStep.next?.purpose ?? "", /test cases/);
   assert.match(oneStep.reason, /designed/);
@@ -809,12 +817,24 @@ test("QA handoff recommends safe sequential work and stops at protected gates", 
       .disposition,
     "stop",
   );
-  for (const scope of [undefined, { ...runScope, storyKey: "SYN-102" }, { ...runScope, runId: "design-02" }]) {
-    const handoff = await recommendQaHandoff(root, feature, { mode: "end-to-end", runScope: scope, completed });
+  for (const scope of [
+    undefined,
+    { ...runScope, storyKey: "SYN-102" },
+    { ...runScope, runId: "design-02" },
+  ]) {
+    const handoff = await recommendQaHandoff(root, feature, {
+      mode: "end-to-end",
+      runScope: scope,
+      completed,
+    });
     assert.equal(handoff.disposition, "stop");
     assert.equal(handoff.continuationStatus, "confirmation-required");
   }
-  const authorized = await recommendQaHandoff(root, feature, { mode: "end-to-end", runScope, completed });
+  const authorized = await recommendQaHandoff(root, feature, {
+    mode: "end-to-end",
+    runScope,
+    completed,
+  });
   assert.equal(authorized.disposition, "continue-analysis");
   assert.equal(authorized.continuationStatus, "authorized-for-run");
   for (const stage of [
@@ -1295,30 +1315,63 @@ for (const browserCoverage of [false, true]) {
 test("blocked handoffs scope a safe recovery or identify the missing dependency", async (t) => {
   const { root } = await fixture(t);
   await mkdir(join(root, "qa"), { recursive: true });
-  await writeFile(join(root, "qa/pipeline.json"), await readFile(new URL("../../qa/pipeline.json", import.meta.url)));
-  const feature = { storyKey: "SYN-101", stage: "published",
-    completedStages: ["published"], pendingStages: ["executed"] };
-  const input = { status: "blocked", reason: "Requirements need reconciliation.",
+  await writeFile(
+    join(root, "qa/pipeline.json"),
+    await readFile(new URL("../../qa/pipeline.json", import.meta.url)),
+  );
+  const feature = {
+    storyKey: "SYN-101",
+    stage: "published",
+    completedStages: ["published"],
+    pendingStages: ["executed"],
+  };
+  const input = {
+    status: "blocked",
+    reason: "Requirements need reconciliation.",
     blocker: { dependency: "Accepted requirements" },
-    mode: "end-to-end", runScope: { storyKey: feature.storyKey, runId: "run-01" } };
-  const generic = await recommendQaHandoff(root, feature, { ...input, blocker: {
-    dependency: "Reviewed requirement reconciliation", remaining: ["Confirmed requirement revision"],
-    review: { agent: "requirements-analysis-agent", purpose: "Compare the available requirement revisions." },
-  } });
-  assert.equal(generic.confirmation, "Confirm requirements-analysis-agent read-only blocker review for SYN-101.");
+    mode: "end-to-end",
+    runScope: { storyKey: feature.storyKey, runId: "run-01" },
+  };
+  const generic = await recommendQaHandoff(root, feature, {
+    ...input,
+    blocker: {
+      dependency: "Reviewed requirement reconciliation",
+      remaining: ["Confirmed requirement revision"],
+      review: {
+        agent: "requirements-analysis-agent",
+        purpose: "Compare the available requirement revisions.",
+      },
+    },
+  });
+  assert.equal(
+    generic.confirmation,
+    "Confirm requirements-analysis-agent read-only blocker review for SYN-101.",
+  );
   assert.equal(generic.next?.agent, "requirements-analysis-agent");
-  assert.deepEqual(generic.blockers, ["Reviewed requirement reconciliation", "Confirmed requirement revision"]);
-  const unavailable = await recommendQaHandoff(root, feature, { ...input,
-    blocker: { dependency: "Verified evidence source" } });
+  assert.deepEqual(generic.blockers, [
+    "Reviewed requirement reconciliation",
+    "Confirmed requirement revision",
+  ]);
+  const unavailable = await recommendQaHandoff(root, feature, {
+    ...input,
+    blocker: { dependency: "Verified evidence source" },
+  });
   assert.equal(unavailable.next, null);
   assert.equal(unavailable.confirmation, null);
   assert.deepEqual(unavailable.blockers, ["Verified evidence source"]);
   for (const status of ["declined", "uncertain", "failed"]) {
-    const stopped = await recommendQaHandoff(root, feature, { ...input, status });
+    const stopped = await recommendQaHandoff(root, feature, {
+      ...input,
+      status,
+    });
     assert.equal(stopped.disposition, "stop");
     assert.equal(stopped.confirmation, null);
   }
-  const paused = await recommendQaHandoff(root, { ...feature, paused: true }, input);
+  const paused = await recommendQaHandoff(
+    root,
+    { ...feature, paused: true },
+    input,
+  );
   assert.equal(paused.next, null);
   assert.equal(paused.confirmation, null);
 });

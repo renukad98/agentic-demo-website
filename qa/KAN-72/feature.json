@@ -12,12 +12,7 @@
     "tests-implemented",
     "automated"
   ],
-  "pendingStages": [
-    "executed",
-    "published",
-    "in-review",
-    "done"
-  ],
+  "pendingStages": ["executed", "published", "in-review", "done"],
   "testPlanKey": "KAN-75",
   "title": "Add a standalone Welcome Page",
   "nextCommand": "qa run",

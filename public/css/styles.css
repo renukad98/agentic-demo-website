@@ -329,6 +329,36 @@ dialog h2 {
   font-family: Georgia, serif;
   font-size: 30px;
 }
+.privacy-policy-dialog {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 24px);
+  padding: clamp(12px, 4vw, 30px);
+}
+
+.privacy-policy-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.privacy-policy-dialog h2 {
+  margin: 0 0 0.5rem;
+}
+
+.privacy-policy-copy {
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.privacy-policy-dialog form {
+  margin-top: 0.5rem;
+}
+
+.privacy-policy-dialog :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .consent-actions {
   display: flex;
   gap: 9px;

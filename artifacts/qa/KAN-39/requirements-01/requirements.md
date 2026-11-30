@@ -18,14 +18,14 @@ The source has six bullets without IDs. The IDs below follow the Jira bullet ord
 - **KAN-39-AC-005** — After successful deletion, the task list updates and the deleted tasks remain absent after reload.
 - **KAN-39-AC-006** — When there are no completed tasks, the button is unavailable.
 
-| Requirement ID | Source criterion | Behavior and measurable oracle | Risk | Status |
-| --- | --- | --- | --- | --- |
-| KAN-39-REQ-001 | KAN-39-AC-001 | With a signed-in owner who has at least one Completed task, the task list exposes an enabled button named **Clear completed tasks**. A filtered view hiding the completed task still allows the action. | High | Resolved from Jira |
-| KAN-39-REQ-002 | KAN-39-AC-002 | Activating the button displays a confirmation that explicitly says all of the signed-in user's completed tasks will be deleted. Task IDs remain present until confirmation. | High | Resolved from Jira |
-| KAN-39-REQ-003 | KAN-39-AC-003 | With two completed tasks owned by A (one excluded by the current view), a pending task owned by A, and tasks owned by B, A confirms. Both completed A IDs are removed from persisted data. A's pending task and all B records remain intact. | Critical | Resolved from Jira |
-| KAN-39-REQ-004 | KAN-39-AC-004 | For both explicit cancellation and dialog dismissal, all pre-action task IDs and records remain present after refresh. The confirmation closes. | High | Resolved from Jira |
-| KAN-39-REQ-005 | KAN-39-AC-005 | After a successful confirmed delete, the task list updates without requiring a manual reload. After reload the deleted IDs are still absent and surviving tasks are available. | High | Resolved from Jira |
-| KAN-39-REQ-006 | KAN-39-AC-006 | For an empty or pending-only owner list and after removal of the last completed task, the bulk button cannot be activated. A separate user's completed tasks do not affect availability. | Medium | Resolved from Jira |
+| Requirement ID | Source criterion | Behavior and measurable oracle                                                                                                                                                                                                               | Risk     | Status             |
+| -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------ |
+| KAN-39-REQ-001 | KAN-39-AC-001    | With a signed-in owner who has at least one Completed task, the task list exposes an enabled button named **Clear completed tasks**. A filtered view hiding the completed task still allows the action.                                      | High     | Resolved from Jira |
+| KAN-39-REQ-002 | KAN-39-AC-002    | Activating the button displays a confirmation that explicitly says all of the signed-in user's completed tasks will be deleted. Task IDs remain present until confirmation.                                                                  | High     | Resolved from Jira |
+| KAN-39-REQ-003 | KAN-39-AC-003    | With two completed tasks owned by A (one excluded by the current view), a pending task owned by A, and tasks owned by B, A confirms. Both completed A IDs are removed from persisted data. A's pending task and all B records remain intact. | Critical | Resolved from Jira |
+| KAN-39-REQ-004 | KAN-39-AC-004    | For both explicit cancellation and dialog dismissal, all pre-action task IDs and records remain present after refresh. The confirmation closes.                                                                                              | High     | Resolved from Jira |
+| KAN-39-REQ-005 | KAN-39-AC-005    | After a successful confirmed delete, the task list updates without requiring a manual reload. After reload the deleted IDs are still absent and surviving tasks are available.                                                               | High     | Resolved from Jira |
+| KAN-39-REQ-006 | KAN-39-AC-006    | For an empty or pending-only owner list and after removal of the last completed task, the bulk button cannot be activated. A separate user's completed tasks do not affect availability.                                                     | Medium   | Resolved from Jira |
 
 ## Relevant constraints and coverage obligations
 
@@ -36,11 +36,11 @@ The source has six bullets without IDs. The IDs below follow the Jira bullet ord
 
 ## Questions and decisions
 
-| Question | Impact | Owner | Decision evidence | Status |
-| --- | --- | --- | --- | --- |
-| Does all include tasks excluded by the current view? | REQ-001, REQ-003 | Story owner | AC-003 includes completed tasks outside the view. Availability follows the owner's completed tasks. | Resolved |
-| Must the unavailable action be hidden or disabled? | REQ-006 | Feature Development | AC-006 requires unavailability. Either presentation satisfies the oracle. | Implementation detail |
-| How should the confirmation or failure message be worded? | REQ-002 and failure coverage | Feature Development | AC-002 requires explicit deletion scope. Exact wording may follow existing task UI conventions. | Implementation detail |
+| Question                                                  | Impact                       | Owner               | Decision evidence                                                                                   | Status                |
+| --------------------------------------------------------- | ---------------------------- | ------------------- | --------------------------------------------------------------------------------------------------- | --------------------- |
+| Does all include tasks excluded by the current view?      | REQ-001, REQ-003             | Story owner         | AC-003 includes completed tasks outside the view. Availability follows the owner's completed tasks. | Resolved              |
+| Must the unavailable action be hidden or disabled?        | REQ-006                      | Feature Development | AC-006 requires unavailability. Either presentation satisfies the oracle.                           | Implementation detail |
+| How should the confirmation or failure message be worded? | REQ-002 and failure coverage | Feature Development | AC-002 requires explicit deletion scope. Exact wording may follow existing task UI conventions.     | Implementation detail |
 
 ## Handoff
 

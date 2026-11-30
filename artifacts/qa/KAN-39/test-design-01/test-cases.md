@@ -12,11 +12,11 @@
 - Preconditions: A owns completed C1 and pending P1.
 - Planned test title: KAN-39-TC-001 Open the bulk confirmation.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Open Tasks as A | C1 and P1 | Clear completed tasks is enabled. |
-| 2 | Tab to the button | Keyboard | The button has visible focus. |
-| 3 | Press Enter | Focused button | A named confirmation says all of A's completed tasks will be deleted. Confirm and Cancel are reachable. No delete request is sent. |
+| Step | Action            | Test data      | Expected observable result                                                                                                         |
+| ---- | ----------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Open Tasks as A   | C1 and P1      | Clear completed tasks is enabled.                                                                                                  |
+| 2    | Tab to the button | Keyboard       | The button has visible focus.                                                                                                      |
+| 3    | Press Enter       | Focused button | A named confirmation says all of A's completed tasks will be deleted. Confirm and Cancel are reachable. No delete request is sent. |
 
 ## KAN-39-TC-002 — Confirm and reload
 
@@ -25,10 +25,10 @@
 - Preconditions: A owns completed C1 and C2 and pending P1. Start with the bulk confirmation open.
 - Planned test title: KAN-39-TC-002 Confirm and reload.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Confirm | A's confirmation | C1 and C2 disappear immediately after success, P1 remains, and the bulk button is unavailable. Focus moves to a usable visible control. |
-| 2 | Reload Tasks | Same session | C1 and C2 remain absent and P1 remains visible. |
+| Step | Action       | Test data        | Expected observable result                                                                                                              |
+| ---- | ------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Confirm      | A's confirmation | C1 and C2 disappear immediately after success, P1 remains, and the bulk button is unavailable. Focus moves to a usable visible control. |
+| 2    | Reload Tasks | Same session     | C1 and C2 remain absent and P1 remains visible.                                                                                         |
 
 ## KAN-39-TC-003 — Cancel or dismiss
 
@@ -37,10 +37,10 @@
 - Preconditions: A owns C1 and P1. Reset the fixture and open the confirmation for each variant.
 - Planned test title: KAN-39-TC-003 Cancel or dismiss.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Close the confirmation | Cancel or Escape, independently | Dialog closes, focus returns to the trigger, and no delete request is sent. |
-| 2 | Reload Tasks | Same session | Both C1 and P1 are still present. |
+| Step | Action                 | Test data                       | Expected observable result                                                  |
+| ---- | ---------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| 1    | Close the confirmation | Cancel or Escape, independently | Dialog closes, focus returns to the trigger, and no delete request is sent. |
+| 2    | Reload Tasks           | Same session                    | Both C1 and P1 are still present.                                           |
 
 ## KAN-39-TC-004 — Check unavailability with no owned completed tasks
 
@@ -49,9 +49,9 @@
 - Preconditions: Run independently with A having zero tasks and with only pending P1. B owns completed C3 in both variants.
 - Planned test title: KAN-39-TC-004 Check unavailability with no owned completed tasks.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Open Tasks as A | Each fixture variant | The bulk button is hidden or disabled and cannot open a confirmation. |
+| Step | Action          | Test data            | Expected observable result                                            |
+| ---- | --------------- | -------------------- | --------------------------------------------------------------------- |
+| 1    | Open Tasks as A | Each fixture variant | The bulk button is hidden or disabled and cannot open a confirmation. |
 
 ## KAN-39-TC-005 — Clear only the signed-in user's completed tasks
 
@@ -60,13 +60,13 @@
 - Preconditions: A owns completed C1 and C2 and pending P1. B owns completed C3 and pending P2. Use separate sessions.
 - Planned test title: KAN-39-TC-005: Clear only the signed-in user's completed tasks.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Open Tasks as A. | A's session | C1, C2, and P1 are visible. Clear completed tasks is enabled. |
-| 2 | Select Clear completed tasks. | A's task list | A confirmation opens and states that all of A’s completed tasks will be deleted. |
-| 3 | Confirm the deletion | A's confirmation | C1 and C2 disappear. P1 remains, and Clear completed tasks becomes unavailable. |
-| 4 | Reload Tasks as A. | A's session | C1 and C2 remain absent. P1 is still present. |
-| 5 | Open Tasks as B in the separate session. | B's session | C3 is still Completed and P2 is still Pending. |
+| Step | Action                                   | Test data        | Expected observable result                                                       |
+| ---- | ---------------------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| 1    | Open Tasks as A.                         | A's session      | C1, C2, and P1 are visible. Clear completed tasks is enabled.                    |
+| 2    | Select Clear completed tasks.            | A's task list    | A confirmation opens and states that all of A’s completed tasks will be deleted. |
+| 3    | Confirm the deletion                     | A's confirmation | C1 and C2 disappear. P1 remains, and Clear completed tasks becomes unavailable.  |
+| 4    | Reload Tasks as A.                       | A's session      | C1 and C2 remain absent. P1 is still present.                                    |
+| 5    | Open Tasks as B in the separate session. | B's session      | C3 is still Completed and P2 is still Pending.                                   |
 
 ## KAN-39-TC-006 — Verify ownership and durability
 
@@ -75,11 +75,11 @@
 - Preconditions: A owns completed C1 and C2 and pending P1. B owns completed C3 and pending P2. Save the full original records.
 - Planned test title: KAN-39-TC-006 Verify ownership and durability.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Submit bulk delete | A session and valid CSRF | The operation succeeds. |
-| 2 | Read A's tasks through a fresh app instance | Same isolated storage | Only unchanged P1 remains. |
-| 3 | Read B's tasks | B session | C3 and P2 match the original records. |
+| Step | Action                                      | Test data                | Expected observable result            |
+| ---- | ------------------------------------------- | ------------------------ | ------------------------------------- |
+| 1    | Submit bulk delete                          | A session and valid CSRF | The operation succeeds.               |
+| 2    | Read A's tasks through a fresh app instance | Same isolated storage    | Only unchanged P1 remains.            |
+| 3    | Read B's tasks                              | B session                | C3 and P2 match the original records. |
 
 ## KAN-39-TC-007 — Reject unauthorized bulk deletion
 
@@ -88,10 +88,10 @@
 - Preconditions: Reset the same mixed-owner fixture for each variant and save storage bytes.
 - Planned test title: KAN-39-TC-007 Reject unauthorized bulk deletion.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Submit bulk delete without an active session | Valid CSRF | Response is 401 and stored bytes are unchanged. |
-| 2 | Submit bulk delete with invalid CSRF | A session with missing or incorrect CSRF, independently | Response is 403 and stored bytes are unchanged. |
+| Step | Action                                       | Test data                                               | Expected observable result                      |
+| ---- | -------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| 1    | Submit bulk delete without an active session | Valid CSRF                                              | Response is 401 and stored bytes are unchanged. |
+| 2    | Submit bulk delete with invalid CSRF         | A session with missing or incorrect CSRF, independently | Response is 403 and stored bytes are unchanged. |
 
 ## KAN-39-TC-008 — Repeat deletion against an empty scope
 
@@ -100,9 +100,9 @@
 - Preconditions: A initially owned C1 and P1. Successful bulk deletion has removed C1. B has C3.
 - Planned test title: KAN-39-TC-008 Repeat deletion against an empty scope.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Repeat the bulk request | A session and valid CSRF | No additional records change. A's P1 and B's C3 remain intact. |
+| Step | Action                  | Test data                | Expected observable result                                     |
+| ---- | ----------------------- | ------------------------ | -------------------------------------------------------------- |
+| 1    | Repeat the bulk request | A session and valid CSRF | No additional records change. A's P1 and B's C3 remain intact. |
 
 ## KAN-39-TC-009 — Preserve storage on write failure
 
@@ -111,10 +111,10 @@
 - Preconditions: A owns C1, C2 and P1. B owns C3. Inject a write or rename failure and retain original bytes.
 - Planned test title: KAN-39-TC-009 Preserve storage on write failure.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Submit bulk delete | Valid A request | Response reports failure without success. Original storage bytes are intact. |
-| 2 | Read records from a fresh app instance | Same isolated storage | All original records remain. |
+| Step | Action                                 | Test data             | Expected observable result                                                   |
+| ---- | -------------------------------------- | --------------------- | ---------------------------------------------------------------------------- |
+| 1    | Submit bulk delete                     | Valid A request       | Response reports failure without success. Original storage bytes are intact. |
+| 2    | Read records from a fresh app instance | Same isolated storage | All original records remain.                                                 |
 
 ## KAN-39-TC-010 — Report deletion failure without hiding tasks
 
@@ -123,10 +123,10 @@
 - Preconditions: A owns C1 and P1. Open the confirmation and inject a definite server failure.
 - Planned test title: KAN-39-TC-010 Report deletion failure without hiding tasks.
 
-| Step | Action | Test data | Expected observable result |
-| --- | --- | --- | --- |
-| 1 | Confirm | Injected write failure | An error is visible, no success is announced, and C1 and P1 remain visible. |
-| 2 | Reload Tasks | Same session after clearing injection | C1 and P1 are present. |
+| Step | Action       | Test data                             | Expected observable result                                                  |
+| ---- | ------------ | ------------------------------------- | --------------------------------------------------------------------------- |
+| 1    | Confirm      | Injected write failure                | An error is visible, no success is announced, and C1 and P1 remain visible. |
+| 2    | Reload Tasks | Same session after clearing injection | C1 and P1 are present.                                                      |
 
 ## Coverage and review
 

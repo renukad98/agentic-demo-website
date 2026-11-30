@@ -4,7 +4,7 @@ import {
   sign as cryptoSign,
   verify as cryptoVerify,
   type KeyObject,
-} from 'node:crypto';
+} from "node:crypto";
 
 export interface ApprovalRecordSigner {
   sign(payload: string): string;
@@ -18,31 +18,37 @@ export class Ed25519ApprovalRecordSigner implements ApprovalRecordSigner {
 
   constructor(publicKeyPem: string, privateKeyPem?: string) {
     this.publicKey = createPublicKey(publicKeyPem);
-    this.privateKey = privateKeyPem ? createPrivateKey(privateKeyPem) : undefined;
-    if (this.privateKey && this.privateKey.asymmetricKeyType !== 'ed25519') {
-      throw new TypeError('Approval signing key must use Ed25519.');
+    this.privateKey = privateKeyPem
+      ? createPrivateKey(privateKeyPem)
+      : undefined;
+    if (this.privateKey && this.privateKey.asymmetricKeyType !== "ed25519") {
+      throw new TypeError("Approval signing key must use Ed25519.");
     }
-    if (this.publicKey.asymmetricKeyType !== 'ed25519') {
-      throw new TypeError('Approval verification key must use Ed25519.');
+    if (this.publicKey.asymmetricKeyType !== "ed25519") {
+      throw new TypeError("Approval verification key must use Ed25519.");
     }
   }
 
   sign(payload: string): string {
-    if (!this.privateKey) throw new Error('Approval signing is unavailable in this process.');
-    return cryptoSign(null, Buffer.from(payload, 'utf8'), this.privateKey).toString('base64url');
+    if (!this.privateKey)
+      throw new Error("Approval signing is unavailable in this process.");
+    return cryptoSign(
+      null,
+      Buffer.from(payload, "utf8"),
+      this.privateKey,
+    ).toString("base64url");
   }
 
   verify(payload: string, signature: string): boolean {
     try {
       return cryptoVerify(
         null,
-        Buffer.from(payload, 'utf8'),
+        Buffer.from(payload, "utf8"),
         this.publicKey,
-        Buffer.from(signature, 'base64url'),
+        Buffer.from(signature, "base64url"),
       );
     } catch {
       return false;
     }
   }
 }
-
