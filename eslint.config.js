@@ -10,6 +10,8 @@ export default ts.config(
       ".playwright-browsers/**",
       ".test-results/**",
       "playwright-report/**",
+      ".worktrees/**",
+      "artifacts/qa/KAN-83/pom-final-regression-01/build-output/**",
     ],
   },
   js.configs.recommended,
