@@ -13,6 +13,8 @@ Read [AGENTS.md](../../../AGENTS.md), including the shared skill operating rules
 
 Check traceability in both directions, expected-result quality, independent setup/cleanup, authorization and negative paths, regression risks and duplicate scenarios. Review the combined developer, approved-case and Playwright automation for coverage, assertions and isolation. Verify mappings against exact test titles, the current source and accepted design, including reused coverage and browser handoffs. Bind final automation review to the exact evidence revisions. Record concrete findings and require correction of blocking findings before execution/publication gates. If the same Codex instance authored the cases, label this a sequential self-review; do not claim independent validation.
 
+For new or updated Playwright scenarios, check that preconditions, user actions and observable outcomes are easy to trace to reviewed requirements and case IDs. For grouped journeys, check that named steps clarify failures and preserve assertion coverage and outcome attribution. Short scenarios may remain inline when their Given–When–Then sequence is already clear.
+
 ## Inputs
 
 Requirements, source evidence, test cases, traceability and available automation.
