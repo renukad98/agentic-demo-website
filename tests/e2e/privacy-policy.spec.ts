@@ -105,51 +105,62 @@ test(responsive, details(responsive), async ({ browser, baseURL }) => {
     try {
       const page = await context.newPage();
       const policy = new PrivacyPolicy(page);
-      await policy.visit();
-      await policy.link.click();
-      const finalParagraph = policy.copy.getByText(
-        /The local operator is responsible/,
-      );
-      await expect(finalParagraph).toBeVisible();
-      const overflows = () =>
-        policy.copy.evaluate(
-          (element) => element.scrollHeight > element.clientHeight,
+      await test.step("Given a signed-out visitor at the target viewport", async () => {
+        await policy.visit();
+      });
+      await test.step("When the visitor opens Privacy Policy, then Close receives focus", async () => {
+        await policy.link.click();
+        await expect(policy.close).toBeFocused();
+      });
+      await test.step("Then the policy text and Close are reachable by keyboard", async () => {
+        const finalParagraph = policy.copy.getByText(
+          /The local operator is responsible/,
         );
-      if (viewport.width === 320 && !(await overflows())) {
-        await page.setViewportSize({ width: 320, height: 240 });
-      }
-      const size = page.viewportSize()!;
-      const bounds = await policy.dialog.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.y).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(size.width);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(size.height);
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      expect(
-        await policy.copy.evaluate(
-          (element) => element.scrollWidth <= element.clientWidth,
-        ),
-      ).toBe(true);
-      if (viewport.width === 320) expect(await overflows()).toBe(true);
-      if (await overflows()) {
-        await policy.copy.evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
+        await expect(finalParagraph).toBeVisible();
+        const overflows = () =>
+          policy.copy.evaluate(
+            (element) => element.scrollHeight > element.clientHeight,
+          );
+        if (viewport.width === 320 && !(await overflows())) {
+          await page.setViewportSize({ width: 320, height: 240 });
+        }
+        const size = page.viewportSize()!;
+        const bounds = await policy.dialog.boundingBox();
+        expect(bounds).not.toBeNull();
+        expect(bounds!.x).toBeGreaterThanOrEqual(0);
+        expect(bounds!.y).toBeGreaterThanOrEqual(0);
+        expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(size.width);
+        expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(size.height);
         expect(
-          await policy.copy.evaluate((element) => element.scrollTop),
-        ).toBeGreaterThan(0);
-      }
-      await expect(finalParagraph).toBeInViewport();
-      await tabTo(page, policy.close);
-      await expect(policy.close).toBeInViewport();
-      await page.keyboard.press("Enter");
-      await expect(policy.dialog).toHaveCount(0);
-      await expect(policy.link).toBeFocused();
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        expect(
+          await policy.copy.evaluate(
+            (element) => element.scrollWidth <= element.clientWidth,
+          ),
+        ).toBe(true);
+        if (viewport.width === 320) expect(await overflows()).toBe(true);
+        if (await overflows()) {
+          await page.keyboard.press("Tab");
+          await expect(policy.copy).toBeFocused();
+          await page.keyboard.press("End");
+          await expect
+            .poll(() => policy.copy.evaluate((element) => element.scrollTop))
+            .toBeGreaterThan(0);
+          await expect(finalParagraph).toBeInViewport();
+          await page.keyboard.press("Tab");
+        }
+        await expect(finalParagraph).toBeInViewport();
+        await expect(policy.close).toBeFocused();
+        await expect(policy.close).toBeInViewport();
+      });
+      await test.step("When the visitor activates Close, then focus returns to the footer link", async () => {
+        await page.keyboard.press("Enter");
+        await expect(policy.dialog).toHaveCount(0);
+        await expect(policy.link).toBeFocused();
+      });
     } finally {
       await context.close();
     }
