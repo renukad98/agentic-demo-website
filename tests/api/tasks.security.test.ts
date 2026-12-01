@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import request from "supertest";
-import { taskApiFixture } from "./helpers/taskApiFixture.js";
+import { taskApiFixture } from "../helpers/taskApiFixture.js";
 
 test("TM-TC-11/23: task page/APIs require active session and raw HTML/data aliases never expose records", async () => {
   const f = await taskApiFixture();

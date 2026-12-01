@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import request from "supertest";
-import { createApp } from "../src/app.js";
+import { createApp } from "../../src/app.js";
 
 async function guest(t: TestContext) {
   const dir = await mkdtemp(join(tmpdir(), "kan72-api-"));

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 // @ts-expect-error The frontend deliberately uses vanilla JavaScript.
-import { initPrivacyPolicy } from "../public/js/privacyPolicy.js";
+import { initPrivacyPolicy } from "../../public/js/privacyPolicy.js";
 
 test("Privacy Policy opens, contains focus, closes, and reopens with notice copy", async (t) => {
   const { window } = new JSDOM('<a href="/privacy">Privacy Policy</a>', {
@@ -22,7 +22,7 @@ test("Privacy Policy opens, contains focus, closes, and reopens with notice copy
     "fetch",
     async () =>
       new Response(
-        readFileSync(new URL("../public/privacy.html", import.meta.url)),
+        readFileSync(new URL("../../public/privacy.html", import.meta.url)),
       ),
   );
 

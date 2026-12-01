@@ -15,11 +15,11 @@ import {
   TaskStore,
   taskFileSystem,
   type TaskStoreOptions,
-} from "../src/data/taskStore.js";
+} from "../../src/data/taskStore.js";
 import {
   createTaskSchema,
   updateTaskSchema,
-} from "../src/tasks/taskValidation.js";
+} from "../../src/tasks/taskValidation.js";
 
 const owner = randomUUID();
 const other = randomUUID();

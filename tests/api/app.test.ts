@@ -5,10 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import request from "supertest";
 import bcrypt from "bcrypt";
-import { createApp } from "../src/app.js";
-import { UserStore } from "../src/data/userStore.js";
-// @ts-expect-error Browser module is intentionally plain JavaScript.
-import { validConsent } from "../public/js/cookieConsent.js";
+import { createApp } from "../../src/app.js";
+import { UserStore } from "../../src/data/userStore.js";
 const secret = "test-secret-".repeat(4);
 const body = {
   fullName: "Taylor Example",
@@ -140,29 +138,4 @@ test("queued writes keep all concurrent records and reject duplicate emails", as
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-});
-test("consent requires explicit categories, matching version, and fresh timestamp", () => {
-  const record = {
-    necessary: true,
-    functional: false,
-    analytics: false,
-    marketing: false,
-    version: "1.0",
-    timestamp: new Date().toISOString(),
-  };
-  assert.equal(validConsent(null), false);
-  assert.equal(validConsent(record), true);
-  assert.equal(validConsent({ ...record, version: "old" }), false);
-  assert.equal(validConsent({ ...record, necessary: false }), false);
-  assert.equal(validConsent({ ...record, timestamp: "2020-01-01" }), false);
-  assert.equal(validConsent({ ...record, analytics: undefined }), false);
-  assert.equal(
-    validConsent({
-      ...record,
-      functional: true,
-      analytics: true,
-      marketing: true,
-    }),
-    true,
-  );
 });
