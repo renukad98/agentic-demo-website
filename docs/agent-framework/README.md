@@ -86,6 +86,14 @@ The `qa-next` helper's `--handoff` mode reports continuation separately from ope
 
 Store accepted automation review in `evidence.automationReviewProof` as a path and SHA-256 digest. Verify the source, tests, and mappings before execution. Equivalent fingerprinted legacy review can satisfy this check. Retain local results while an import is pending.
 
+### Continuous end-to-end delivery
+
+Start with one request, for example: “Use `$qa-orchestrator` to deliver a new Story end to end in run `feature-01`. [Describe the feature.] Include manual exploration before automation.” Omit manual exploration to use the automated route independently. To resume, say: “Continue end-to-end QA for `KAN-131`, run `feature-01`, from the last verified handoff.”
+
+Agent 10 coordinates the existing specialists and continues after verified work or an approved operation. For this opt-in route, one reviewed local feature approval covers the specified branch, implementation and tests, isolated execution, in-scope fixes and retests, and staging. After QA passes, one exact delivery approval covers the listed commit, normal push and PR creation. Jira and Xray keep their separate approvals, and merge remains manual. The [approval policy](approval-policy.md#opt-in-end-to-end-approvals) defines the exact scope and stop conditions.
+
+The table below governs standalone commands. `qa next` still resolves one standalone step. End-to-end coordination uses the existing run report and resumes only within the verified Story and run scope.
+
 ## Human approval gates
 
 | Operation                                                     | Existing gate                                                                                                             |
