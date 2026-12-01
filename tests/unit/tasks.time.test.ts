@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { taskTimestamp } from "../src/tasks/taskTime.js";
+import { taskTimestamp } from "../../src/tasks/taskTime.js";
 
 test("TM-TC-26 TM-TC-27: genuine changes advance within a clock tick or clock rollback", () => {
   const now = Date.parse("2026-01-01T00:00:00.000Z");

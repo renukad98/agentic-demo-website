@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
 // @ts-expect-error The frontend deliberately uses vanilla JavaScript.
-import { initLoginPasswordToggle } from "../public/js/loginPassword.js";
+import { initLoginPasswordToggle } from "../../public/js/loginPassword.js";
 
 test("KAN-83-TC-03: Toggle behavior preserves the form contract", (t) => {
   const html = readFileSync(
-    new URL("../public/login.html", import.meta.url),
+    new URL("../../public/login.html", import.meta.url),
     "utf8",
   );
   const { window } = new JSDOM(html);

@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import request from "supertest";
-import { createApp } from "../src/app.js";
-import { ContactStore } from "../src/data/contactStore.js";
+import { createApp } from "../../src/app.js";
+import { ContactStore } from "../../src/data/contactStore.js";
 
 const valid = {
   name: "Visitor",

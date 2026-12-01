@@ -6,7 +6,7 @@ import {
   taskStatusSchema,
   taskIdSchema,
   isGregorianDate,
-} from "../src/tasks/taskValidation.js";
+} from "../../src/tasks/taskValidation.js";
 
 test("TM-TC-01 TM-TC-08: create defaults and exact priority enums", () => {
   assert.deepEqual(createTaskSchema.parse({ title: "  Task  " }), {

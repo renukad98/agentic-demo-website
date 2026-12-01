@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
-import { createApp } from "../src/app.js";
-import { taskFileSystem } from "../src/data/taskStore.js";
-import { taskApiFixture } from "./helpers/taskApiFixture.js";
+import { createApp } from "../../src/app.js";
+import { taskFileSystem } from "../../src/data/taskStore.js";
+import { taskApiFixture } from "../helpers/taskApiFixture.js";
 
 test("TM-TC-01/02/03/04/05/15/26/27: durable owner lifecycle, partial edits and no-op transitions", async () => {
   const f = await taskApiFixture();

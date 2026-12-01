@@ -41,15 +41,18 @@ For an optional demo sign-in, `npm run seed` creates the **public** account `dem
 
 ## Testing and quality
 
-| Layer      | Location                                                                                                                                                                                                    | Coverage                                                                                               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit       | [`tests/tasks.validation.test.ts`](tests/tasks.validation.test.ts), [`tests/tasks.time.test.ts`](tests/tasks.time.test.ts), [`tests/tasks.store.test.ts`](tests/tasks.store.test.ts)                        | Validation, timestamps, and storage behavior.                                                          |
-| API        | Root-level tests in [`tests/`](tests/), including [`app.test.ts`](tests/app.test.ts) and [`tasks.api.test.ts`](tests/tasks.api.test.ts)                                                                     | HTTP contracts, authentication, data isolation, and persistence through the app.                       |
-| JSDOM      | Root-level tests such as [`tests/tasks.dom.test.ts`](tests/tasks.dom.test.ts), [`tests/login-password.dom.test.ts`](tests/login-password.dom.test.ts), and [`tests/consent.test.ts`](tests/consent.test.ts) | Browser-script behavior in an emulated DOM.                                                            |
-| Playwright | [`tests/e2e/`](tests/e2e/)                                                                                                                                                                                  | Chromium user flows, including native keyboard, focus, and layout behavior.                            |
-| Framework  | [`tests/agentic/`](tests/agentic/) and [`tests/xray/`](tests/xray/)                                                                                                                                         | Offline routing, approval, traceability, and integration contracts using synthetic evidence and mocks. |
+| Layer       | Location                                                            | Coverage                                                                                               |
+| ----------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Unit        | [`tests/unit/`](tests/unit/)                                        | Task validation, timestamps, and consent validation.                                                   |
+| API         | [`tests/api/`](tests/api/)                                          | HTTP contracts, authentication, data isolation, and persistence through the app.                       |
+| JSDOM       | [`tests/dom/`](tests/dom/)                                          | Browser-script behavior in an emulated DOM.                                                            |
+| Integration | [`tests/integration/`](tests/integration/)                          | Storage, filesystem behavior, and concurrency.                                                         |
+| Playwright  | [`tests/e2e/`](tests/e2e/)                                          | Chromium user flows, including native keyboard, focus, and layout behavior.                            |
+| Framework   | [`tests/agentic/`](tests/agentic/) and [`tests/xray/`](tests/xray/) | Offline routing, approval, traceability, and integration contracts using synthetic evidence and mocks. |
 
-`npm test` runs the root-level application tests, including unit, API, and JSDOM coverage. `npm run test:framework` runs the offline framework suite. The existing quality commands are `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run typecheck:tests`, `npm run typecheck:tools`, and `npm run build`.
+`npm test` runs all four developer-test suites. `npm run test:unit` runs the unit suite independently. `npm run test:framework` runs the offline framework suite. The existing quality commands are `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run typecheck:tests`, `npm run typecheck:tools`, and `npm run build`.
+
+Historical QA records refer to test paths at the recorded revision. Developer test files formerly in `tests/` keep their basenames under the new layer folders. The pure consent-validation case moved from `tests/app.test.ts` to `tests/unit/consent.validation.test.ts` with its original title.
 
 Provision the matching Chromium binary before the first local browser run. In PowerShell:
 

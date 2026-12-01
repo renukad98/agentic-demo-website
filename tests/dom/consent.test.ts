@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 // @ts-expect-error The frontend deliberately uses vanilla JavaScript.
-import { initConsent, CONSENT_KEY } from "../public/js/cookieConsent.js";
+import { initConsent, CONSENT_KEY } from "../../public/js/cookieConsent.js";
 
 test("cookie banner accepts, persists, customizes and withdraws optional consent", () => {
   const dom = new JSDOM(

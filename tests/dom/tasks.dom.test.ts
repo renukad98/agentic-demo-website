@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 // @ts-expect-error The task controller deliberately remains browser JavaScript.
-import { initTasks } from "../public/js/tasks.js";
+import { initTasks } from "../../public/js/tasks.js";
 
 const markup = await readFile("views/tasks.html", "utf8");
 function dom() {
