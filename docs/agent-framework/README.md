@@ -119,6 +119,12 @@ After verified delivery and applicable Story closure, Agent 09 may offer remote 
 
 <a id="workflow-and-artifact-contract"></a>
 
+## Playwright test quality
+
+For new or updated multi-stage scenarios, use named Given–When–Then `test.step` blocks when they make failures easier to locate. Keep user actions and their observable assertions in the spec. Reuse locators and actions from the existing Page Objects or shared components. Short scenarios can stay inline when the flow is clear.
+
+For example, the Privacy Policy test uses **Given a signed-out visitor at the target viewport** and **When the visitor opens Privacy Policy, then Close receives focus**. Agent 04 checks the scenario against reviewed requirements and case IDs. Preserve test titles, annotations, and outcome attribution when adding step labels. Grouped case IDs still share the parent test’s result.
+
 ## Evidence and traceability
 
 Store authorized runs under `artifacts/qa/<story-key>/<run-id>/`, outside served assets. Use unique run IDs and sanitized evidence. Preserve existing evidence and journals. The repository tracks selected QA artifacts and case-to-Test mappings. Keep full local runs and operation journals in the approved local workspace.

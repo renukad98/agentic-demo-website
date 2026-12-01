@@ -2,7 +2,7 @@
 
 - Story / run ID / target project:
 - Accepted requirements/test-case revisions:
-- Local-ready gate evidence:
+- Eligibility evidence for the selected operation:
 - Plan revision / payload hash:
 
 ## Xray candidates
@@ -11,22 +11,22 @@
 | ------------- | --------------- | ---------------------- | ------------------------------ | ----------------------- | ---------------------------- | ------------------ | ----------------------------- |
 | `<TC ID>`     | `<REQ IDs>`     | `<actual IDs or none>` | `<content review>`             | `<local JSON/Markdown>` | create / reuse / link / none | pending            | pending                       |
 
-For a new manual test, show exact summary, description, preconditions, action/data/expected-result steps, project fields and intended requirement links. Separate creation and linking approval scope. Do not guess server fields; verify current tool schema. Record query pagination and duplicate-review completeness.
+Record the exact target, case IDs, summaries, ordered steps, optional folder, duplicate decisions, and proposed same-Story links. Verify the current tool schema and record query pagination. One exact preview can cover listed Manual Test creations and Story links when the [selected publication route](../approval-policy.md#opt-in-agent-08-manual-tests-and-story-links) permits it. Test Plan creation and its Story link use their [own approval route](../approval-policy.md#chat-approved-test-plan-and-story-link).
 
-## Execution-result import capability
+## Playwright results import
 
-- Status: unverified / unsupported / verified with evidence.
-- Exposed tool, schema, supported format, permission and mapping evidence:
-- Separate import payload and approval reference (if verified in a later phase):
+- Verified Story, Test Plan, JUnit report revision, and published case-to-Test mappings:
+- Dry-run preview with exact payload and skipped or unpublished cases:
+- Local import approval reference and verified Test Execution key:
 
-Absent verified capability, retain results locally. Publication of test definitions does not publish execution results.
+Use the [existing per-Story results route](../approval-policy.md#per-story-playwright-results-import). A local import requires its own exact preview and owner approval. Eligible pushes to `main` use the existing CI import under the same policy. Keep manual and exploratory verdicts in the local run report.
 
 ## GitHub proposal (after local QA gate)
 
 - Verified repository / base / head:
 - Exact file manifest, diff and revision/hash:
 - Local PR title/body with behavior, validation and limitations:
-- Separate commit / push / PR / merge approval scopes:
+- Separate staging, commit, push, and PR approval references. The owner merges manually.
 
 ## Final Jira proposal
 

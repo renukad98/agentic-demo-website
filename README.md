@@ -6,7 +6,7 @@ A local demo of account management, personal tasks, and Story-driven QA. The web
 
 - **Accounts and profile** — register, sign in, toggle password visibility, and update your profile.
 - **Personal tasks** — create, edit, search, complete, reopen, and delete tasks, including clearing completed tasks.
-- **Public pages** — visit the standalone Welcome page, submit a Contact Us message, or manage cookie preferences from the shared footer.
+- **Public pages** — visit the standalone Welcome page, submit a Contact Us message, or manage cookie preferences from the shared footer. The footer’s **Privacy Policy** link opens a keyboard-accessible modal that can be dismissed with **Close** or **Escape**. The **Privacy Notice** link still opens the standalone notice.
 
 ## Local setup
 
@@ -64,11 +64,11 @@ npm run test:e2e -- --project=chromium
 
 On Linux, CI provisions the system dependencies too using `npm exec -- playwright install --with-deps chromium`. The browser suite uses an isolated loopback app and temporary fixture data. Run it within the applicable execution approval.
 
-The [Playwright page objects](tests/e2e/pages/) hold Contact, Login, and Tasks locators and reusable actions. The [shared components](tests/e2e/components/) include the cookie consent locator. [Fixtures](tests/e2e/fixtures.ts) own the test app and data. Specs retain assertions and scenario-specific interactions, and [`story-cases.ts`](tests/e2e/story-cases.ts) binds Story and case IDs to existing Xray mappings.
+The [Playwright page objects](tests/e2e/pages/) hold Contact, Login, and Tasks locators and reusable actions. The [shared components](tests/e2e/components/) include cookie consent and the Privacy Policy dialog. [Fixtures](tests/e2e/fixtures.ts) own the test app and data. Specs retain assertions and scenario-specific interactions, and [`story-cases.ts`](tests/e2e/story-cases.ts) binds Story and case IDs to existing Xray mappings.
 
 ## Ten-agent QA demonstration
 
-Open the repository in Codex and ask `$qa-orchestrator` for a read-only readiness assessment of an existing unpaused Story. The usual sequence is Story intake, requirements, test design and review, approved implementation, browser automation and review, execution, eligible publication and delivery, then applicable Story closeout. The [framework guide](docs/agent-framework/README.md) lists all ten roles, supported commands, and the handoff sequence.
+Open the repository in Codex and ask `$qa-orchestrator` for a read-only readiness assessment of an existing unpaused Story. The usual sequence is Story intake, requirements, test design and review, approved implementation, browser automation and review, execution, eligible publication and delivery, then applicable Story closeout. The [framework guide](docs/agent-framework/README.md) lists all ten roles, supported commands, and the handoff sequence. It also explains the [opt-in combined manual and automated workflow](docs/agent-framework/README.md#optional-combined-manual-and-automated-workflow).
 
 Jira supplies Story evidence, Xray manages test definitions and results, and MCP exposes the tools available to the authorized session. GitHub hosts reviewed changes and CI. Eligible pushes to `main` can import mapped Playwright results under the existing [approval policy](docs/agent-framework/approval-policy.md).
 
