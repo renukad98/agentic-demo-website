@@ -40,6 +40,18 @@ Each skill defines inputs, outputs, dependencies, approved scope, validation, an
 5. **Publish and deliver.** Agent 08 prepares eligible Xray operations. Manual Test and Test Plan previews can qualify after accepted design review. Results import requires verified execution evidence and a Test Plan. Agent 09 prepares GitHub delivery after the local QA gate passes.
 6. **Close out when applicable.** Agent 10 uses `qa close` after verifying the merge and applicable CI and publication evidence. Agent 01 handles the exact Jira transition preview and readback.
 
+### Optional combined manual and automated workflow
+
+The existing automated workflow and registered commands remain available independently. Select combined testing in chat by naming the QA Orchestrator, a Story or new Story description, and a run ID. For example:
+
+> Use $qa-orchestrator for combined manual and automated QA, run `combined-01`, for a new Jira Story. Story description follows. [Describe the feature and expected behavior.]
+
+Agent 10 uses the existing Jira Story creation preview, then binds the run to the verified Story key. It coordinates requirements, design review and implementation with developer tests. Agent 08 then publishes or verifies the reviewed Manual Tests through the existing Xray route and reads back their steps. Agent 07 performs the approved manual and exploratory pass with Playwright MCP. The existing run report records step verdicts, screenshots, exploratory findings and retests.
+
+Agent 10 routes defects back to implementation or test design and review. Once the manual handoff is verified, the established workflow resumes with Playwright specs, automation review, approved execution, Xray results import, GitHub delivery, manual merge and verified Jira closure. Manual evidence supplements the persisted regression suite. The existing Xray importer uses the automated JUnit report.
+
+To resume, name the same Story key and run ID in chat and ask Agent 10 to continue combined QA from the last verified handoff. `qa next` continues to resolve the default automated workflow. The combined route uses the same approval policy, including scope approval for browser execution and exact previews for external writes.
+
 ## Registered QA commands
 
 These Codex requests are routed by [qa/pipeline.json](../../qa/pipeline.json). Use an explicit Story key where supported when working on a Story other than the active one. `qa/current.json` points to the active record for routes that use it. An explicit `qa xray <STORY-KEY>` reads that Story record directly and stops if it is missing. Use `qa/story-defaults.md` and current scope rules when resolving a record.
