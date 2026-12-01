@@ -1,6 +1,6 @@
 # Scoped human approval request
 
-This document is a proposal, not approval. Phase 2B permits no external publication or Git writes.
+This template records a proposal and the owner’s decision. Follow the [current approval policy](../approval-policy.md) for eligible operations, exact previews, and verification.
 
 - Request ID / prepared at:
 - Operation (one action or an explicit enumerated list):
