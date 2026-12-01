@@ -18,7 +18,29 @@ Agent 10 may use a verified post-merge import receipt for the existing qa close 
 
 ## GitHub delivery
 
-Keep separate scoped local previews and approvals for branch creation, staging and commits. After all local QA gates pass, preview a normal push with the repository, remote, source commit and destination branch. Preview PR creation separately with the repository, head, base, title, body and reviewed revision. Each external action requires its own `OK`. Verify the remote branch or PR after dispatch. Hand the verified PR to the owner for manual merge.
+For standalone commands, keep separate scoped local previews and approvals for branch creation, staging and commits. The opt-in end-to-end exception is defined below. After all local QA gates pass, preview a normal push with the repository, remote, source commit and destination branch. Preview PR creation separately with the repository, head, base, title, body and reviewed revision. Each external action requires its own `OK`. Verify the remote branch or PR after dispatch. Hand the verified PR to the owner for manual merge.
+
+## Opt-in end-to-end approvals
+
+The owner may explicitly request Agent 10 coordination for one Story and run. Bind a new Story request to the verified Story key after approved Jira creation. This request authorizes coordination. The two scoped approvals below apply only to that run. Standalone commands use their existing approvals.
+
+### Local feature scope
+
+After requirements and test design are accepted and material decisions are resolved, present one local preview. Identify the repository, worktree, exact base commit and branch, approved requirements and reviewed design revision, allowed application and test paths, required test commands and browser case scope, and isolated target and data. List whether manual or exploratory Playwright MCP testing is included. Record the exact preview and the owner's scoped approval in the existing run report.
+
+That approval covers creating the specified local branch, implementing the reviewed feature with developer and Playwright tests, running the listed local checks and isolated browser sessions, fixing and retesting within scope, and staging only the validated delivery files. Verify the relevant prerequisites before each operation and the final diff before staging. It does not cover a commit, external write, dependency or MCP configuration change, destructive action, or an expansion of feature, files, test target, or data scope. If the scope or its approval assumptions materially change, preview the affected work for fresh approval.
+
+### Exact GitHub delivery batch
+
+After all delivery QA gates pass and the approved files are staged, preview one ordered batch for the owner to approve with `OK`.
+
+1. Commit the exact staged tree to the named local branch using the specified parent SHA and commit message. Include the staged file list and diff or its verified fingerprint with the exact diff available for review.
+2. Push the commit produced by step 1 to the specified repository, remote and destination ref using a normal push. Show the expected remote ref state.
+3. Create one PR with the exact repository, head, base and expected base SHA, title, body, and draft status. Verify absence of a conflicting PR before approval.
+
+Before dispatch, recheck the index, evidence, local parent, remote refs, and PR preview. After committing, verify its parent, tree and message, and push only that verified commit. Read back the pushed SHA before opening the PR, then verify PR head, base and payload. The single approval covers only this ordered batch and does not authorize merge, additional commits, force push, retries after an uncertain write, or cleanup. Stop at the first failure, unexpected state, or managed approval requirement. Reconcile confirmed outcomes by readback and obtain a fresh preview for remaining writes after a stopped batch.
+
+Jira creation and transitions, Xray operations and local results import retain their own existing approvals. The owner merges manually. Existing CI authorization and the pause policy are unchanged.
 
 ## Opt-in Agent 08 Manual Tests and Story links
 
