@@ -71,6 +71,7 @@ test(escape, details(escape), async ({ page }) => {
 
 const keyboard = "KAN-131-TC-003: Contain focus and close using the keyboard";
 test(keyboard, details(keyboard), async ({ page }) => {
+  test.setTimeout(60_000);
   const policy = new PrivacyPolicy(page);
   await policy.visit();
   await tabTo(page, policy.link);

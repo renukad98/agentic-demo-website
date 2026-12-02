@@ -10,6 +10,7 @@
     <title>Your space. A simpler start. · Agentic</title>
     <link rel="stylesheet" href="/css/styles.css" />
     <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/homepageSlider.js"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -53,6 +54,104 @@
             around.
           </p>
         </article>
+      </section>
+      <section
+        class="homepage-slider"
+        data-homepage-slider
+        aria-label="Explore the demo"
+        aria-roledescription="carousel"
+      >
+        <div class="homepage-slider-controls" data-slider-controls hidden>
+          <button type="button" class="secondary" data-slider-toggle>
+            Pause
+          </button>
+          <button type="button" class="secondary" data-slider-previous>
+            Previous
+          </button>
+          <div
+            class="homepage-slider-dots"
+            role="group"
+            aria-label="Choose a slide"
+          >
+            <button
+              type="button"
+              data-slider-dot
+              aria-label="Slide 1: Create your account"
+            ></button>
+            <button
+              type="button"
+              data-slider-dot
+              aria-label="Slide 2: Pick up where you left off"
+            ></button>
+            <button
+              type="button"
+              data-slider-dot
+              aria-label="Slide 3: Get in touch"
+            ></button>
+          </div>
+          <button type="button" class="secondary" data-slider-next>Next</button>
+        </div>
+        <div data-slider-viewport aria-live="off">
+          <article
+            class="homepage-slide"
+            data-slider-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="1 of 3"
+          >
+            <img
+              src="/images/homepage-slider/get-started.jpg"
+              alt=""
+              width="640"
+              height="480"
+            />
+            <div class="homepage-slide-copy">
+              <h2>Create your account</h2>
+              <p>Set up a personal profile and make this space yours.</p>
+              <a class="button" href="/register">Get started</a>
+            </div>
+          </article>
+          <article
+            class="homepage-slide"
+            data-slider-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="2 of 3"
+            hidden
+          >
+            <img
+              src="/images/homepage-slider/sign-in.jpg"
+              alt=""
+              width="640"
+              height="480"
+            />
+            <div class="homepage-slide-copy">
+              <h2>Pick up where you left off</h2>
+              <p>Sign in to access your account and get back to your tasks.</p>
+              <a class="button" href="/login">Sign in</a>
+            </div>
+          </article>
+          <article
+            class="homepage-slide"
+            data-slider-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label="3 of 3"
+            hidden
+          >
+            <img
+              src="/images/homepage-slider/contact.jpg"
+              alt=""
+              width="640"
+              height="480"
+            />
+            <div class="homepage-slide-copy">
+              <h2>Get in touch</h2>
+              <p>Send us a message if you have a question about the demo.</p>
+              <a class="button" href="/contact.html">Contact us</a>
+            </div>
+          </article>
+        </div>
       </section>
     </main>
     <footer id="site-footer"></footer>
