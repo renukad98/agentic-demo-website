@@ -1,0 +1,33 @@
+{
+  "storyKey": "KAN-171",
+  "stage": "executed",
+  "paused": false,
+  "completedStages": [
+    "story",
+    "requirements",
+    "designed",
+    "reviewed",
+    "branch-ready",
+    "published",
+    "executed",
+    "implemented",
+    "automated"
+  ],
+  "pendingStages": ["in-review", "done"],
+  "testPlanKey": "KAN-178",
+  "evidence": {
+    "testDesign": "artifacts/qa/KAN-171/slider-01/test-cases.md",
+    "testReview": "artifacts/qa/KAN-171/slider-01/test-review.md",
+    "requirements": "artifacts/qa/KAN-171/slider-01/requirements.md",
+    "automationReview": "artifacts/qa/KAN-171/slider-01/automation-review.md",
+    "automationReviewProof": {
+      "path": "artifacts/qa/KAN-171/slider-01/automation-review.md",
+      "digest": "sha256:e114e28ec45aa1c8ab74ce00247806e97476ede5b7fe64d5af5f71c586aa696a"
+    },
+    "browserTest": "tests/e2e/homepage-slider.spec.ts",
+    "caseMappings": "artifacts/qa/KAN-171/xray-test-keys.json"
+  },
+  "title": "Interactive Homepage Slider",
+  "nextCommand": "qa pr",
+  "testExecutionKey": "KAN-179"
+}
