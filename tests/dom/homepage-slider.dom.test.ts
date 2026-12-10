@@ -27,6 +27,11 @@ function setup(reduced = false) {
   });
   return {
     close: () => dom.window.close(),
+    firstSlideAction: () =>
+      root.querySelector<HTMLAnchorElement>("[data-slider-slide] a")!,
+    outsideAction: () =>
+      document.querySelector<HTMLAnchorElement>("#home-actions a")!,
+    focused: () => document.activeElement,
     tick: () => tick?.(),
     delay: () => delay,
     active: () =>
@@ -69,6 +74,36 @@ test("homepage slider waits for explicit resume after focus enters", () => {
     slider.tick();
     assert.equal(slider.active(), 1);
     assert.equal(slider.control("toggle").textContent, "Resume");
+  } finally {
+    slider.close();
+  }
+});
+
+test("homepage slider pauses on an active slide action until explicit resume", () => {
+  const slider = setup();
+  try {
+    const toggle = slider.control("toggle");
+    toggle.focus();
+    toggle.click();
+
+    const action = slider.firstSlideAction();
+    action.focus();
+    slider.tick();
+    assert.equal(slider.focused(), action);
+    assert.equal(slider.active(), 0);
+    assert.equal(slider.current(), 0);
+    assert.equal(toggle.textContent, "Resume");
+
+    slider.outsideAction().focus();
+    slider.tick();
+    assert.equal(slider.active(), 0);
+
+    toggle.focus();
+    toggle.click();
+    assert.equal(slider.delay(), 5000);
+    slider.tick();
+    assert.equal(slider.active(), 1);
+    assert.equal(slider.current(), 1);
   } finally {
     slider.close();
   }

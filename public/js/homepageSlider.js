@@ -37,7 +37,9 @@ export function initHomepageSlider(root, { reducedMotion, clock }) {
   }
 
   root.addEventListener("focusin", (event) => {
-    if (!root.contains(event.relatedTarget)) setPlaying(false);
+    // Rotation would hide focused content inside the active slide.
+    if (!root.contains(event.relatedTarget) || viewport.contains(event.target))
+      setPlaying(false);
   });
   toggle.addEventListener("pointerdown", () => {
     pointerWasPlaying = timer !== undefined;
