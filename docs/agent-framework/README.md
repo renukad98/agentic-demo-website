@@ -92,6 +92,8 @@ Start with one request, for example: “Use `$qa-orchestrator` to deliver a new 
 
 Agent 10 coordinates the existing specialists and continues after verified work or an approved operation. For this opt-in route, one reviewed local feature approval covers the specified branch, implementation and tests, isolated execution, in-scope fixes and retests, and staging. After QA passes, one exact delivery approval covers the listed commit, normal push and PR creation. Jira and Xray keep their separate approvals, and merge remains manual. The [approval policy](approval-policy.md#opt-in-end-to-end-approvals) defines the exact scope and stop conditions.
 
+After implementation, Agent 05 supplies the worktree, startup command, local URL and changed route for [optional frontend verification](../../README.md#preview-uncommitted-feature-changes). Agent 10 continues eligible stages and records the last verified handoff, next operation, and any outstanding blocker or approval in the run report.
+
 The table below governs standalone commands. `qa next` still resolves one standalone step. End-to-end coordination uses the existing run report and resumes only within the verified Story and run scope.
 
 ## Human approval gates

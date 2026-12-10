@@ -26,6 +26,10 @@ Stage statuses: pending / in progress / complete / blocked / awaiting approval /
 
 After each verified stage record the completed agent, generated artifact paths, next recommended agent and command, reason, and approval status. Record failed, declined, blocked or uncertain outcomes without advancing dependent work.
 
+For a user-facing implementation handoff, record the worktree, startup command, local URL and changed route for optional owner verification.
+
+On interruption, record the last verified action and evidence path, the next owner and exact operation, whether an existing scoped approval covers it, and any blocker or fresh approval needed. For uncertain external writes, record the readback outcome before proposing remaining writes.
+
 ## Execution evidence
 
 | Command / tool and sanitized scope | Start / duration | Exit code       | Pass / fail / skip counts | Result                                        | Evidence path     |

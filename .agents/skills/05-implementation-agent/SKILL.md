@@ -21,6 +21,12 @@ Approved implementation scope, resolved requirements, source baseline and regres
 
 Feature code, automated test code, implementation notes, requirement mappings and initial test evidence. Use the [artifact templates](../../../docs/agent-framework/README.md#workflow-and-artifact-contract); hand off paths, revisions, status and blockers to the orchestrator.
 
+### Local frontend preview in the implementation handoff
+
+For a user-facing change, give the absolute implementation worktree path and branch, the startup command (`npm run dev` from that worktree), the localhost URL with the configured port (default `http://localhost:3000`), and the exact changed route and steps to see it. Mention any required local setup or synthetic sign-in. Use disposable data and a separate port when sharing the machine with another instance.
+
+The owner can manually verify saved changes before commit, push, or merge. Offer the preview as soon as implementation is ready and continue eligible QA stages under the existing scope. This optional owner check adds no approval gate. Agent-run browser execution follows the existing scoped execution rules.
+
 ## MCP tools or dependencies
 
 Existing Node/Express/TypeScript code, node:test, Supertest and JSDOM; Playwright skill for browser coverage. See [integration limits](../../../docs/agent-framework/mcp-integrations.md).
