@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { rejectOptionalCookieButton } from "../components/cookie-consent.js";
 
 export class HomepageSlider {
   readonly root;
@@ -24,10 +25,7 @@ export class HomepageSlider {
 
   async visit() {
     await this.page.goto("/");
-    const reject = this.page.getByRole("button", {
-      name: "Reject Optional",
-      exact: true,
-    });
+    const reject = rejectOptionalCookieButton(this.page);
     if (await reject.isVisible()) await reject.click();
   }
 

@@ -17,7 +17,7 @@ Inspect the authorized UI through Playwright MCP when useful. Implement persiste
 
 For new or updated Playwright tests, reuse existing page objects and put reusable page locators and repeated UI actions in `tests/e2e/pages/`. Use `tests/e2e/components/` for UI shared across pages. Preserve locator semantics and action order. Keep scenario assertions, keyboard sequences under test, request monitoring and interception, and isolated data setup in the specs or existing fixtures. When refactoring, preserve exact spec paths, titles, case IDs, tags, annotations, and assertions. Include imported page and component files when recording the reviewed automation revision.
 
-Use descriptive Given–When–Then `test.step` labels in new or updated multi-stage Playwright scenarios where they clarify setup, actions and expected outcomes. Keep each action with its immediate assertion when that makes the flow easier to follow. Short, readable scenarios may remain inline. Add steps within the spec while keeping reusable locators and actions in the existing page objects or components.
+Use Given steps for setup, When steps for user actions or events, and Then steps for observable outcomes in new or updated multi-stage scenarios. Use separate steps for meaningful transitions and keep repeated action/assertion sequences together when splitting them would obscure the order. Short scenarios may stay inline. During review, check that the steps describe what the test actually does, shared locators are reused without changing their behavior, and test discovery still contains the same paths, titles, and case identities for a refactor.
 
 ## Inputs
 

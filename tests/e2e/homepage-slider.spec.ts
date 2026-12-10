@@ -16,6 +16,8 @@ test(content, details(content), async ({ page }) => {
   const slider = new HomepageSlider(page);
   await test.step("Given the visitor opens the existing homepage", async () => {
     await slider.visit();
+  });
+  await test.step("Then the existing homepage heading, actions and footer remain visible", async () => {
     await expect(
       page.getByRole("heading", { level: 1, name: /Your space/ }),
     ).toBeVisible();
@@ -58,6 +60,8 @@ test(rotation, details(rotation), async ({ page }) => {
   await test.step("Given the slider opens with rotation enabled", async () => {
     await freezeClock(page);
     await slider.visit();
+  });
+  await test.step("Then the first slide is active", async () => {
     await expect(slider.activeSlide).toHaveAttribute("aria-label", "1 of 3");
   });
   await test.step("When each five-second boundary is reached, then it advances and wraps", async () => {
@@ -78,15 +82,19 @@ test(rotation, details(rotation), async ({ page }) => {
 const navigation = "KAN-171-TC-003: Navigate with Previous, Next and dots";
 test(navigation, details(navigation), async ({ page }) => {
   const slider = new HomepageSlider(page);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await slider.visit();
+  await test.step("Given the visitor opens the slider with reduced motion", async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await slider.visit();
+  });
   for (const [name, action, position] of [
     ["Previous", () => slider.previous.click(), 3],
     ["Next", () => slider.next.click(), 1],
     ["dot 2", () => slider.select(2), 2],
   ] as const) {
-    await test.step(`When ${name} is activated, then slide ${position} and its dot are current`, async () => {
+    await test.step(`When ${name} is activated`, async () => {
       await action();
+    });
+    await test.step(`Then slide ${position} and its dot are current`, async () => {
       await expect(slider.activeSlide).toHaveAttribute(
         "aria-label",
         `${position} of 3`,
@@ -103,10 +111,14 @@ test(navigation, details(navigation), async ({ page }) => {
 const pause = "KAN-171-TC-004: Pause and resume rotation";
 test(pause, details(pause), async ({ page }) => {
   const slider = new HomepageSlider(page);
-  await freezeClock(page);
-  await slider.visit();
-  await test.step("When Pause is clicked, then a full interval leaves slide 1 active", async () => {
+  await test.step("Given the visitor opens the slider with a controlled clock", async () => {
+    await freezeClock(page);
+    await slider.visit();
+  });
+  await test.step("When the visitor clicks Pause", async () => {
     await slider.rotation.click();
+  });
+  await test.step("Then the slider remains on slide 1 for a full interval", async () => {
     await expect(slider.rotation).toHaveText("Resume");
     await page.clock.runFor(5000);
     await expect(slider.activeSlide).toHaveAttribute("aria-label", "1 of 3");
@@ -133,8 +145,10 @@ test(pause, details(pause), async ({ page }) => {
 const keyboard = "KAN-171-TC-005: Operate controls by keyboard";
 test(keyboard, details(keyboard), async ({ page }) => {
   const slider = new HomepageSlider(page);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await slider.visit();
+  await test.step("Given the visitor opens the slider with reduced motion", async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await slider.visit();
+  });
   await test.step("When tabbing through the carousel, then only visible controls receive focus", async () => {
     await slider.homeActions.getByRole("link").last().focus();
     const tabOrder = [
@@ -152,9 +166,11 @@ test(keyboard, details(keyboard), async ({ page }) => {
     await page.keyboard.press("Tab");
     await expect(slider.root.locator(":focus")).toHaveCount(0);
   });
-  await test.step("When activating Previous with Enter, then focus stays and slide 3 is selected", async () => {
+  await test.step("When the visitor activates Previous with Enter", async () => {
     await slider.previous.focus();
     await page.keyboard.press("Enter");
+  });
+  await test.step("Then focus stays on Previous and slide 3 is selected", async () => {
     await expect(slider.activeSlide).toHaveAttribute("aria-label", "3 of 3");
     await expect(slider.dots.nth(2)).toHaveAttribute("aria-current", "true");
     await expect(slider.previous).toBeFocused();

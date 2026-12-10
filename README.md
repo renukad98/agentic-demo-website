@@ -6,6 +6,7 @@ A local demo of account management, personal tasks, and Story-driven QA. The web
 
 - **Accounts and profile** — register, sign in, toggle password visibility, and update your profile.
 - **Personal tasks** — create, edit, search, complete, reopen, and delete tasks, including clearing completed tasks.
+- **Homepage Slider** — explore three slides with automatic rotation, Previous/Next and slide selection, a Pause/Resume control, and reduced-motion support.
 - **Public pages** — visit the standalone Welcome page, submit a Contact Us message, or manage cookie preferences from the shared footer. The footer’s **Privacy Policy** link opens a keyboard-accessible modal that can be dismissed with **Close** or **Escape**. The **Privacy Notice** link still opens the standalone notice.
 
 ## Local setup
@@ -28,6 +29,12 @@ Open `http://localhost:3000`. For compiled execution, run `npm run build` and th
 
 For an optional demo sign-in, `npm run seed` creates the **public** account `demo@example.com` / `DemoAccount!2026` if absent from the default `data/users.json`, and preserves existing users. Use those credentials only with disposable demo data. You can also register a fresh account in the app. Registration activates the account immediately and sends no verification email.
 
+## Preview uncommitted feature changes
+
+After Agent 05 hands off a feature, open a terminal in the **implementation worktree** shown in its handoff. Confirm the directory and branch with `git rev-parse --show-toplevel` and `git status --short --branch`. With the local setup above, run `npm run dev` and open the reported localhost URL, usually `http://localhost:3000`. Use the changed page from the handoff. For the Homepage Slider, open `/`.
+
+Save and refresh to view frontend edits served from that worktree. If another instance is running, use a separate port and open that instance's URL. Use disposable user and task data for interactions that save records. You can verify the feature before commit, push, or merge.
+
 ## Repository layout
 
 | Path                                                                                                     | Purpose                                                                           |
@@ -43,7 +50,7 @@ For an optional demo sign-in, `npm run seed` creates the **public** account `dem
 
 | Layer       | Location                                                            | Coverage                                                                                               |
 | ----------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit        | [`tests/unit/`](tests/unit/)                                        | Task validation, timestamps, and consent validation.                                                   |
+| Unit        | [`tests/unit/`](tests/unit/)                                        | Task validation, timestamps, consent validation, and Homepage Slider logic.                            |
 | API         | [`tests/api/`](tests/api/)                                          | HTTP contracts, authentication, data isolation, and persistence through the app.                       |
 | JSDOM       | [`tests/dom/`](tests/dom/)                                          | Browser-script behavior in an emulated DOM.                                                            |
 | Integration | [`tests/integration/`](tests/integration/)                          | Storage, filesystem behavior, and concurrency.                                                         |
@@ -64,7 +71,15 @@ npm run test:e2e -- --project=chromium
 
 On Linux, CI provisions the system dependencies too using `npm exec -- playwright install --with-deps chromium`. The browser suite uses an isolated loopback app and temporary fixture data. Run it within the applicable execution approval.
 
-The [Playwright page objects](tests/e2e/pages/) hold Contact, Login, and Tasks locators and reusable actions. The [shared components](tests/e2e/components/) include cookie consent and the Privacy Policy dialog. [Fixtures](tests/e2e/fixtures.ts) own the test app and data. Specs retain assertions and scenario-specific interactions, and [`story-cases.ts`](tests/e2e/story-cases.ts) binds Story and case IDs to existing Xray mappings.
+Check the installed CLI with `npm exec -- playwright --version`. Run a single case by spec path and case ID:
+
+```powershell
+npm run test:e2e -- tests/e2e/homepage-slider.spec.ts --project=chromium -g "KAN-171-TC-002"
+```
+
+Append `--list --reporter=list` to check which case the filter selects before execution.
+
+The [Playwright page objects](tests/e2e/pages/) hold Contact, Login, Tasks, and Homepage Slider locators and reusable actions. The [shared components](tests/e2e/components/) include cookie consent and the Privacy Policy dialog. [Fixtures](tests/e2e/fixtures.ts) own the test app and data. Specs retain assertions and scenario-specific interactions, and [`story-cases.ts`](tests/e2e/story-cases.ts) binds Story and case IDs to existing Xray mappings.
 
 ## Ten-agent QA demonstration
 
