@@ -1,0 +1,33 @@
+{
+  "storyKey": "KAN-192",
+  "paused": false,
+  "stage": "executed",
+  "completedStages": [
+    "story",
+    "requirements",
+    "designed",
+    "reviewed",
+    "branch-ready",
+    "implemented",
+    "automated",
+    "published",
+    "executed"
+  ],
+  "pendingStages": ["in-review", "done"],
+  "evidence": {
+    "testDesign": "artifacts/qa/KAN-192/slider-focus-01/test-cases.md",
+    "testReview": "artifacts/qa/KAN-192/slider-focus-01/test-review.md",
+    "requirements": "artifacts/qa/KAN-192/slider-focus-01/requirements.md",
+    "caseMappings": "artifacts/qa/KAN-192/slider-focus-01/case-mappings.md",
+    "testImplementation": "artifacts/qa/KAN-192/slider-focus-01/test-implementation.json",
+    "browserTest": "tests/e2e/homepage-slider-focus.spec.ts",
+    "automationReview": "artifacts/qa/KAN-192/slider-focus-01/automation-review.md",
+    "automationReviewProof": {
+      "path": "artifacts/qa/KAN-192/slider-focus-01/automation-review.md",
+      "digest": "sha256:3d5cd9d1e6cf34155821900f74e2a175e12ae767f9cb45d786971b76b7a7acd5"
+    }
+  },
+  "title": "Keep keyboard focus on Homepage Slider actions during rotation",
+  "nextCommand": "qa pr",
+  "testPlanKey": "KAN-194"
+}
